@@ -103,10 +103,10 @@ def parse(html):
                                            "note": " / ".join(sm)})
             continue
         # ตาราง: h3 ล่าสุด = ชื่อตาราง, <p> ระหว่าง h3 กับตาราง = คำอธิบาย (มักมีหัวข้อย่อย เช่น "5.1 广州江南")
-        last_h3, intro, seen = None, [], 0
+        last_h3, intro = None, []
 
         def walk(n):
-            nonlocal last_h3, intro, seen
+            nonlocal last_h3, intro
             for k in n.kids:
                 if not isinstance(k, Node):
                     continue
@@ -116,8 +116,8 @@ def parse(html):
                     intro.append(k.text())
                 elif k.tag == "table":
                     head, rows = _table(k)
-                    seen += 1
-                    out["tables"].append({"section": name, "tno": seen, "title": _title(last_h3),
+                    # tno นับต่อเนื่องทั้งหน้า (ไม่เริ่มใหม่ทุก section) เพื่อให้ table_id ไม่ซ้ำ
+                    out["tables"].append({"section": name, "tno": len(out["tables"]) + 1, "title": _title(last_h3),
                                           "intro": " ".join(intro), "head": head, "rows": rows})
                     intro = []
                     continue
