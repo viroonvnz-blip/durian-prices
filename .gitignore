@@ -9,3 +9,5 @@ update.lock
 *.tmp
 __pycache__/
 .claude/
+logs_history.txt
+raw/hist/moc.lock

@@ -31,6 +31,8 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
           TZ: Asia/Bangkok
+          # MOC ปิดไว้ระหว่างที่เครื่อง local ดึงย้อนหลัง 2012→ (ยิงซ้อน = 500) — เปิดคืนหลัง push raw/hist/moc ครบ
+          HIST_ONLY: vn,xfd,exp
         run: python -u update.py
       - name: commit new raw pages
         run: |

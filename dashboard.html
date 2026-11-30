@@ -129,6 +129,48 @@ pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overf
  <div class="multi" id="c6"></div>
 </section>
 
+<div id="hsec" hidden>
+<div class="filters" style="margin:22px 0 10px">
+ <h2 style="font-size:18px;margin:0">ย้อนหลังหลายปี</h2>
+ <span class="sm">ช่วงเวลา <span class="seg" id="hrng"><button data-r="1">1 ปี</button><button data-r="3">3 ปี</button><button data-r="5">5 ปี</button><button data-r="all">ทั้งหมด</button></span></span>
+ <span class="sp"></span><span class="mute sm" id="hnote"></span>
+</div>
+
+<section class="card">
+ <h2>ราคาขายส่งทุเรียนในไทย · กรมการค้าภายใน (<span class="uhT"></span>)</h2>
+ <div class="mute sm">ราคาต่ำ–สูงรายวันที่รายงานต่อกรมการค้าภายใน (dataapi.moc.go.th) · ไม่แยกตลาดหรือเกรด · ช่วงนอกฤดูไม่มีราคา เส้นจึงขาดเป็นช่วง ๆ</div>
+ <div class="filters"><span class="sp"></span><div class="legend" id="lgh1"></div></div>
+ <div class="chart" id="hc1"></div>
+</section>
+
+<section class="card">
+ <h2>ตลาดซินฟาตี้ ปักกิ่ง · ราคาขายส่งตามประเทศต้นทาง (<span class="uhC"></span>)</h2>
+ <div class="mute sm">ราคาต่ำ/เฉลี่ย/สูง ทุก ~10 วัน (xinfadi.com.cn, หน่วยต้นฉบับ หยวน/斤 ×2 = ต่อ กก.) · ไทยก่อน 04/2023 ไม่ระบุพันธุ์ · เส้นประเหลือง = เฉลี่ยรายเดือนทุกต้นทาง ตามที่กระทรวงเกษตรเวียดนามรวบรวม</div>
+ <div class="filters"><span class="sp"></span><div class="legend" id="lgh2"></div></div>
+ <div class="chart" id="hc2"></div>
+</section>
+
+<section class="card">
+ <h2>ราคารับซื้อหน้าสวนเวียดนาม · ภาคใต้ (<span class="uhV"></span>)</h2>
+ <div class="mute sm">thitruongnongsan.gov.vn (กระทรวงเกษตรเวียดนาม) · đẹp = เกรดสวย, xô = คละ · ไม่มีจังหวัดดั๊กลัก · ด่อง→หยวน ก่อน มี.ค. 2024 ใช้อัตราเฉลี่ยรายปีของ World Bank (ค่าประมาณ)</div>
+ <div class="filters">
+  <label>จังหวัด <select id="hprov"></select></label>
+  <span class="sp"></span><div class="legend" id="lgh3"></div>
+ </div>
+ <div class="chart" id="hc3"></div>
+</section>
+
+<section class="card">
+ <h2>ไทยส่งออกทุเรียนสดรายเดือน (ตัน · พิกัด 0810.60)</h2>
+ <div class="mute sm">tradereport.moc.go.th (กระทรวงพาณิชย์) · แยก 3 ประเทศปลายทางหลักตลอดช่วง + อื่น ๆ · เดือนล่าสุดที่ยังไม่มีตัวเลขไม่แสดง</div>
+ <div class="filters"><span class="sp"></span><div class="legend" id="lgh4"></div></div>
+ <div class="chart" id="hc4"></div>
+ <h3 style="margin-top:14px">ราคาส่งออกเฉลี่ย = มูลค่า ÷ น้ำหนัก (<span class="uhT"></span>)</h3>
+ <div class="filters"><span class="sp"></span><div class="legend" id="lgh5"></div></div>
+ <div class="chart" id="hc5"></div>
+</section>
+</div>
+
 <section class="card">
  <div class="filters tabs">
   <h2 style="margin-right:8px">ข้อมูลรายการ</h2>
@@ -140,6 +182,10 @@ pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overf
    <a href="data/origin_vn.csv">origin_vn.csv</a> ·
    <a href="data/border_containers.csv">border_containers.csv</a> ·
    <a href="data/thai_doa_export.csv">thai_doa_export.csv</a> ·
+   <a href="data/hist_moc.csv">hist_moc.csv</a> ·
+   <a href="data/hist_xinfadi.csv">hist_xinfadi.csv</a> ·
+   <a href="data/hist_vn.csv">hist_vn.csv</a> ·
+   <a href="data/hist_export.csv">hist_export.csv</a> ·
    <a href="data/all_tables.csv">all_tables.csv</a> ·
    <a href="data/all_cells.csv">all_cells.csv</a> ·
    <a href="data/durian.sqlite">durian.sqlite</a></span>
@@ -172,7 +218,8 @@ const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load_=(k,d)=>{try
 let D=null, tab="m", CUR=load_("durian_cur","THB"), RANGE=load_("durian_range","all"), BAND=load_("durian_band","1")==="1";
 const HIDE=new Set();
 const U1={THB:"บาท/กก.",USD:"USD/กก.",CNY:"หยวน/กก."}, U2={THB:"บาท/กก.",USD:"USD/กก.",CNY:"พันด่อง/กก."};
-const fx=d=>D.fx&&D.fx[d];
+let HS=null, HRANGE=load_("durian_hrange","5"), HX0=0, HX1=0;
+const fx=d=>(D&&D.fx&&D.fx[d])||(HS&&HS.fx&&HS.fx[d]);
 // ตลาดจีน: หยวน/กก. -> สกุลที่เลือก ด้วยอัตรา ณ วันที่รายงาน
 const cm=(d,v)=>v==null?null:CUR==="CNY"?v:(fx(d)?v*fx(d)[CUR]:null);
 // หน้าสวน: พันด่อง/กก. -> หยวน -> สกุลที่เลือก
@@ -200,11 +247,19 @@ function domain(){
 const inX=d=>{const v=t(d);return v>=X0&&v<=X1};
 const M={l:54,r:132,t:10,b:26};   // ระยะขอบเท่ากันทุกกราฟ แกนวันที่จึงตรงกันแนวตั้ง
 
-function axisX(add,X,H,m,W){
-  const days=(X1-X0)/DAY, every=days>150?30:days>60?14:days>25?7:days>10?2:1;
-  let v=X0; if(every>=7){const d=new Date(v);v+=((8-d.getUTCDay())%7)*DAY}   // เริ่มที่วันจันทร์
-  for(;v<=X1;v+=every*DAY){const d=new Date(v);
-    add("text",{x:X(v),y:H-6,"text-anchor":"middle",fill:css("--mute"),"font-size":11}).textContent=`${d.getUTCDate()}/${d.getUTCMonth()+1}`}
+function axisX(add,X,H,x0,x1){
+  const days=(x1-x0)/DAY, lab=(v,txt)=>add("text",{x:X(v),y:H-6,"text-anchor":"middle",fill:css("--mute"),"font-size":11}).textContent=txt;
+  if(days>1100){   // หลายปี: ทุกต้นปี
+    const every=days>4400?2:1; let y=new Date(x0).getUTCFullYear()+1;
+    for(;Date.UTC(y,0,1)<=x1;y+=every)lab(Date.UTC(y,0,1),String(y));
+  }else if(days>150){   // หลายเดือน: ทุกต้นเดือน
+    const every=days>700?6:days>330?3:days>220?2:1; const d0=new Date(x0); let y=d0.getUTCFullYear(),mo=d0.getUTCMonth()+1;
+    for(;Date.UTC(y,mo,1)<=x1;mo+=every){const v=Date.UTC(y,mo,1),d=new Date(v);lab(v,`${d.getUTCMonth()+1}/${String(d.getUTCFullYear()).slice(2)}`)}
+  }else{
+    const every=days>60?14:days>25?7:days>10?2:1;
+    let v=x0; if(every>=7){const d=new Date(v);v+=((8-d.getUTCDay())%7)*DAY}   // เริ่มที่วันจันทร์
+    for(;v<=x1;v+=every*DAY){const d=new Date(v);lab(v,`${d.getUTCDate()}/${d.getUTCMonth()+1}`)}
+  }
 }
 function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
 function svgOf(el,W,H){
@@ -219,11 +274,14 @@ function placeTip(tip,svg,W,cx){
   tip.style.left=(px+14+w>r.width?Math.max(px-w-14,0):px+14)+"px"; tip.style.top="6px";
 }
 const sw=(s,w=16)=>`<svg width="${w}" height="8"><line x1="0" x2="${w}" y1="4" y2="4" stroke="${s.color}" stroke-width="${s.bar?8:2}" stroke-dasharray="${s.dash?'4 2':''}"/></svg>`;
+// แบ่งจุดเป็นช่วง ๆ ตรงที่เว้นนานกว่า gap วัน (เช่น นอกฤดู) จะได้ไม่ลากเส้นข้ามช่วงที่ไม่มีข้อมูล
+const segs=(pts,gap)=>{if(!gap)return [pts];const o=[];let c=[];for(const p of pts){if(c.length&&(t(p.d)-t(c[c.length-1].d))/DAY>gap){o.push(c);c=[]}c.push(p)}if(c.length)o.push(c);return o};
 
 // ---------- line chart: เส้นมัธยฐาน + แถบต่ำ–สูง, แกน y เดียว, hover crosshair ----------
 function lineChart(el, series, o={}){
   el.innerHTML="";
-  series=series.filter(s=>!HIDE.has(s.label)).map(s=>({...s,pts:s.pts.filter(p=>inX(p.d))}));
+  const x0=o.x0??X0, x1=o.x1??X1, inR=d=>{const v=t(d);return v>=x0&&v<=x1};
+  series=series.filter(s=>!HIDE.has(s.label)).map(s=>({...s,pts:s.pts.filter(p=>inR(p.d))}));
   const all=series.flatMap(s=>s.pts);
   if(!all.length){el.innerHTML='<div class="mute sm" style="padding:30px 0">ไม่มีข้อมูลในช่วงเวลานี้</div>';return}
   const W=Math.max(el.clientWidth,300), H=o.h||300, m=o.compact?{l:44,r:10,t:8,b:22}:(W<600?{...M,r:12}:M);
@@ -236,22 +294,25 @@ function lineChart(el, series, o={}){
     const st=nice((y1-y0)/5); y0=Math.floor(y0/st)*st; y1=Math.ceil(y1/st)*st;
   }
   const step=nice((y1-y0)/(o.compact?3:5));
-  const X=v=>m.l+(X1===X0?.5:(v-X0)/(X1-X0))*(W-m.l-m.r), Y=v=>m.t+(1-(v-y0)/(y1-y0))*(H-m.t-m.b);
+  const X=v=>m.l+(x1===x0?.5:(v-x0)/(x1-x0))*(W-m.l-m.r), Y=v=>m.t+(1-(v-y0)/(y1-y0))*(H-m.t-m.b);
   const {svg,add,tip}=svgOf(el,W,H);
   for(let v=Math.ceil(y0/step)*step;v<=y1+1e-9;v+=step){
     add("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css(Math.abs(v)<1e-9&&o.zero?"--mute":"--grid"),"stroke-width":1});
     add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",fill:css("--mute"),"font-size":11}).textContent=(o.fmt||f1)(v);
   }
-  axisX(add,X,H,m,W);
-  if(band)for(const s of series){   // แถบต่ำ–สูง (โปร่ง) ใต้เส้น
-    const p=s.pts.filter(q=>q.lo!=null&&q.hi!=null); if(p.length<2)continue;
+  axisX(add,X,H,x0,x1);
+  if(band)for(const s of series)for(const p0 of segs(s.pts,o.gap)){   // แถบต่ำ–สูง (โปร่ง) ใต้เส้น
+    const p=p0.filter(q=>q.lo!=null&&q.hi!=null); if(p.length<2)continue;
     const up=p.map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.hi).toFixed(1)}`), dn=p.slice().reverse().map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.lo).toFixed(1)}`);
     add("polygon",{points:up.concat(dn).join(" "),fill:s.color,opacity:s.dash?.07:.13});
   }
   const ends=[];
   for(const s of series){
     if(!s.pts.length)continue;
-    add("polyline",{points:s.pts.map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.v).toFixed(1)}`).join(" "),fill:"none",stroke:s.color,"stroke-width":2,"stroke-dasharray":s.dash?"6 4":"","stroke-linejoin":"round"});
+    for(const p of segs(s.pts,o.gap)){
+      if(p.length>1)add("polyline",{points:p.map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.v).toFixed(1)}`).join(" "),fill:"none",stroke:s.color,"stroke-width":o.thin?1.5:2,"stroke-dasharray":s.dash?"6 4":"","stroke-linejoin":"round"});
+      else add("circle",{cx:X(t(p[0].d)),cy:Y(p[0].v),r:2.5,fill:s.color});
+    }
     if(s.pts.length<=90)for(const q of s.pts)add("circle",{cx:X(t(q.d)),cy:Y(q.v),r:o.compact?2.5:3,fill:s.color,stroke:css("--panel"),"stroke-width":1.5});
     const l=s.pts[s.pts.length-1]; ends.push({y:Y(l.v),x:X(t(l.d)),s,v:l.v});
   }
@@ -265,13 +326,14 @@ function lineChart(el, series, o={}){
   }
   const cross=add("line",{y1:m.t,y2:H-m.b,stroke:css("--mute"),"stroke-width":1,opacity:0});
   const hit=add("rect",{x:m.l,y:0,width:W-m.l-m.r,height:H,fill:"transparent"});
-  const dates=[...new Set(all.map(p=>p.d))].sort();
+  const dates=[...new Set(all.map(p=>p.d))].sort(), win=o.near||0;
   const move=ev=>{
     const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
     let best=dates[0];for(const d of dates)if(Math.abs(X(t(d))-sx)<Math.abs(X(t(best))-sx))best=d;
     const cx=X(t(best)); cross.setAttribute("x1",cx);cross.setAttribute("x2",cx);cross.setAttribute("opacity",.6);
-    const rows=series.map(s=>({s,p:s.pts.find(q=>q.d===best)})).filter(z=>z.p);
-    tip.innerHTML=`<b>${best}</b>`+rows.map(({s,p})=>`<div class="r">${sw(s)}<span>${esc(s.label)}: <b>${(o.fmt||f1)(p.v)}</b> <span class="mute">${p.lo!=null&&p.n?`(${(o.fmt||f1)(p.lo)}–${(o.fmt||f1)(p.hi)}, ${p.n} รายการ)`:""}</span>${o.alt?`<span class="alt">${o.alt(p,s)}</span>`:""}</span></div>`).join("");
+    // ชุดที่ไม่มีวันตรงกัน ใช้จุดที่ใกล้สุดภายใน o.near วัน (ข้อมูลหลายแหล่งออกไม่ตรงวัน)
+    const rows=series.map(s=>{let p=s.pts.find(q=>q.d===best);if(!p&&win){let bd=1e9;for(const q of s.pts){const g=Math.abs(t(q.d)-t(best))/DAY;if(g<=win&&g<bd){bd=g;p=q}}}return {s,p}}).filter(z=>z.p);
+    tip.innerHTML=`<b>${best}</b>`+rows.map(({s,p})=>`<div class="r">${sw(s)}<span>${esc(s.label)}${p.d!==best?` <span class="mute">(${p.d})</span>`:""}: <b>${(o.fmt||f1)(p.v)}</b> <span class="mute">${p.lo!=null&&p.n?`(${(o.fmt||f1)(p.lo)}–${(o.fmt||f1)(p.hi)}, ${p.n} รายการ)`:p.lo!=null&&p.lo!==p.hi?`(${(o.fmt||f1)(p.lo)}–${(o.fmt||f1)(p.hi)})`:""}</span>${o.alt?`<span class="alt">${o.alt(p,s)}</span>`:""}</span></div>`).join("");
     tip.style.display="block"; placeTip(tip,svg,W,cx);
   };
   hit.addEventListener("mousemove",move);hit.addEventListener("touchstart",e=>move(e.touches[0]),{passive:true});
@@ -280,28 +342,30 @@ function lineChart(el, series, o={}){
 
 // ---------- stacked bar chart (ปริมาณ) ----------
 function barChart(el, series, rows, o={}){
-  // rows: [{d, vals:{key:v}, tip:html}] · series: [{key,label,color,bar:1}]
+  // rows: [{d, vals:{key:v}, tip:html}] · series: [{key,label,color,bar:1}] · o.stepDays = ระยะห่างแท่ง (1 = รายวัน, 30 = รายเดือน)
   el.innerHTML="";
+  const x0=o.x0??X0, x1=o.x1??X1;
   series=series.filter(s=>!HIDE.has(s.label));
-  rows=rows.filter(r=>inX(r.d));
+  rows=rows.filter(r=>{const v=t(r.d);return v>=x0&&v<=x1});
   if(!rows.length){el.innerHTML='<div class="mute sm" style="padding:30px 0">ไม่มีข้อมูลในช่วงเวลานี้</div>';return}
   const W=Math.max(el.clientWidth,300), H=o.h||200, m=W<600?{...M,r:12}:M;
   const tot=r=>series.reduce((a,s)=>a+(r.vals[s.key]||0),0);
   let y1=Math.max(...rows.map(tot))*1.08||1; const step=nice(y1/4); y1=Math.ceil(y1/step)*step;
-  const X=v=>m.l+(X1===X0?.5:(v-X0)/(X1-X0))*(W-m.l-m.r), Y=v=>m.t+(1-v/y1)*(H-m.t-m.b);
-  const bw=Math.max(2,Math.min(22,(W-m.l-m.r)/((X1-X0)/DAY+1)*.72));
+  const X=v=>m.l+(x1===x0?.5:(v-x0)/(x1-x0))*(W-m.l-m.r), Y=v=>m.t+(1-v/y1)*(H-m.t-m.b);
+  const bw=Math.max(1.5,Math.min(22,(W-m.l-m.r)/((x1-x0)/DAY/(o.stepDays||1)+1)*.72));
   const {svg,add,tip}=svgOf(el,W,H);
   for(let v=0;v<=y1+1e-9;v+=step){
     add("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css(v===0?"--mute":"--grid"),"stroke-width":1});
-    add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",fill:css("--mute"),"font-size":11}).textContent=f0(v);
+    add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",fill:css("--mute"),"font-size":11}).textContent=(o.fmt||f0)(v);
   }
-  axisX(add,X,H,m,W);
+  axisX(add,X,H,x0,x1);
   const hi=add("rect",{y:m.t,height:H-m.t-m.b,width:bw+6,fill:css("--text"),opacity:0});
+  const gap=bw>=6?2:0;   // ช่องว่าง 2px ระหว่างชั้น เมื่อแท่งกว้างพอ
   for(const r of rows){
-    let acc=0; const cx=X(t(r.d)), segs=series.filter(s=>r.vals[s.key]>0);
-    segs.forEach((s,i)=>{
-      const v=r.vals[s.key], yTop=Y(acc+v), yBot=Y(acc), top=i===segs.length-1;
-      const h=Math.max(1,yBot-yTop-(i>0?2:0)), y=yTop, rad=top?Math.min(3,h/2,bw/2):0;   // ช่องว่าง 2px ระหว่างชั้น, มุมมนเฉพาะปลายบน
+    let acc=0; const cx=X(t(r.d)), sg=series.filter(s=>r.vals[s.key]>0);
+    sg.forEach((s,i)=>{
+      const v=r.vals[s.key], yTop=Y(acc+v), yBot=Y(acc), top=i===sg.length-1;
+      const h=Math.max(.5,yBot-yTop-(i>0?gap:0)), y=yTop, rad=top&&bw>=6?Math.min(3,h/2,bw/2):0;   // มุมมนเฉพาะปลายบน
       add("path",{d:`M${cx-bw/2},${y+h} V${y+rad} Q${cx-bw/2},${y} ${cx-bw/2+rad},${y} H${cx+bw/2-rad} Q${cx+bw/2},${y} ${cx+bw/2},${y+rad} V${y+h} Z`,fill:s.color});
       acc+=v;
     });
@@ -311,7 +375,7 @@ function barChart(el, series, rows, o={}){
     const rc=svg.getBoundingClientRect(), sx=(ev.clientX-rc.left)*W/rc.width;
     let best=rows[0];for(const r of rows)if(Math.abs(X(t(r.d))-sx)<Math.abs(X(t(best.d))-sx))best=r;
     const cx=X(t(best.d)); hi.setAttribute("x",cx-bw/2-3); hi.setAttribute("opacity",.06);
-    tip.innerHTML=`<b>${best.d}</b>`+best.tip; tip.style.display="block"; placeTip(tip,svg,W,cx);
+    tip.innerHTML=`<b>${best.label||best.d}</b>`+best.tip; tip.style.display="block"; placeTip(tip,svg,W,cx);
   };
   hit.addEventListener("mousemove",move);hit.addEventListener("touchstart",e=>move(e.touches[0]),{passive:true});
   hit.addEventListener("mouseleave",()=>{tip.style.display="none";hi.setAttribute("opacity",0)});
@@ -320,7 +384,7 @@ function barChart(el, series, rows, o={}){
 const pts=(obj,cv)=>Object.entries(obj||{}).map(([d,o])=>({d,raw:o.med,v:cv(d,o.med),lo:cv(d,o.min),hi:cv(d,o.max),n:o.n})).filter(p=>p.v!=null).sort((a,b)=>a.d<b.d?-1:1);
 function legend(el,series,redraw){
   el.innerHTML=series.map((s,i)=>`<span data-i="${i}" class="${HIDE.has(s.label)?"hid":""}">${sw(s,22)}${esc(s.label)}</span>`).join("");
-  el.querySelectorAll("span[data-i]").forEach(x=>x.onclick=()=>{const l=series[+x.dataset.i].label;HIDE.has(l)?HIDE.delete(l):HIDE.add(l);drawCharts()});   // ชื่อเดียวกันซ่อนพร้อมกันทุกกราฟ
+  el.querySelectorAll("span[data-i]").forEach(x=>x.onclick=()=>{const l=series[+x.dataset.i].label;HIDE.has(l)?HIDE.delete(l):HIDE.add(l);drawCharts();drawHist()});   // ชื่อเดียวกันซ่อนพร้อมกันทุกกราฟ
 }
 
 // ---------- กราฟแต่ละตัว ----------
@@ -374,6 +438,79 @@ function drawMulti(){
     p.innerHTML=`<h3>${esc(tx(c))} <span class="mute">${esc(c)} · ${n} รายการ</span></h3><div class="chart"></div>`;
     el.appendChild(p); lineChart(p.querySelector(".chart"),S(c),{h:150,compact:1,noband:1,y:[y0,y1],fmt:fmM,alt:altM});
   }
+}
+
+// ---------- ย้อนหลังหลายปี ----------
+// แปลงจากหน่วยต้นฉบับของแต่ละแหล่ง (THB / CNY / พันด่อง) เป็นทุกสกุล ด้วยอัตราของวันนั้น
+function toAll(nat,d,v){const x=fx(d);if(v==null||!x)return null;
+  const cny=nat==="CNY"?v:nat==="THB"?v/x.THB:(x.VND?v*1000/x.VND:null); if(cny==null)return null;
+  return {CNY:cny,THB:cny*x.THB,USD:cny*x.USD,VND:nat==="VNDk"?v:(x.VND?cny*x.VND/1000:null)}}
+const primOf=nat=>CUR!=="CNY"?CUR:nat==="THB"?"THB":nat==="VNDk"?"VND":"CNY";
+const cvN=nat=>(d,v)=>{const a=toAll(nat,d,v);return a?a[primOf(nat)]:null};
+const fmN=nat=>v=>fc(primOf(nat),v);
+const altN=nat=>p=>{const a=toAll(nat,p.d,p.raw);if(!a)return "";const pr=primOf(nat);
+  return ["THB","USD","CNY"].concat(nat==="VNDk"?["VND"]:[]).filter(c=>c!==pr).map(c=>fc(c,a[c])).join(" · ")+(fx(p.d)&&fx(p.d).vnd_est&&nat==="VNDk"?" (อัตราด่องประมาณ)":"")};
+const unitN=nat=>({THB:"บาท/กก.",USD:"USD/กก.",CNY:"หยวน/กก.",VND:"พันด่อง/กก."})[primOf(nat)];
+function hdomain(){
+  const ds=[...Object.values(HS.moc).flatMap(m=>m.pts.map(p=>p[0])),...Object.values(HS.xfd).flatMap(a=>a.map(p=>p[0])),
+    ...Object.values(HS.vn).flatMap(v=>v.pts.map(p=>p[0])),...HS.exp.m.map(r=>r[0])].sort();
+  HX1=t(ds[ds.length-1]); HX0=HRANGE==="all"?t(ds[0]):Math.max(t(ds[0]),HX1-(+HRANGE)*365.25*DAY);
+}
+function drawH1(){
+  const nat="THB",cv=cvN(nat),C={W14021:"--s2",W14020:"--s3"};
+  const s=Object.entries(HS.moc).map(([pid,m])=>({label:`${m.name} ขายส่ง`,short:m.name,color:css(C[pid]||"--s4"),dash:0,
+    pts:m.pts.map(([d,lo,hi])=>({d,raw:(lo+hi)/2,v:cv(d,(lo+hi)/2),lo:cv(d,lo),hi:cv(d,hi)})).filter(p=>p.v!=null)}));
+  legend($("lgh1"),s); lineChart($("hc1"),s,{x0:HX0,x1:HX1,gap:20,h:280,fmt:fmN(nat),alt:altN(nat),thin:1,near:10});
+}
+const XS={th:["ไทย (หมอนทอง)","TH","--s2",0],vn_mt:["เวียดนาม หมอนทอง","VN-MT","--s1",0],vn_ri6:["เวียดนาม Ri6","VN-Ri6","--s3",0],vn:["เวียดนาม (ไม่ระบุพันธุ์)","VN","--s1",1]};
+function drawH2(){
+  const nat="CNY",cv=cvN(nat);
+  const s=Object.entries(XS).filter(([k])=>HS.xfd[k]).map(([k,[l,sh,col,dash]])=>({label:l,short:sh,color:css(col),dash,
+    pts:HS.xfd[k].map(([d,lo,av,hi])=>({d,raw:av*2,v:cv(d,av*2),lo:lo!=null?cv(d,lo*2):null,hi:hi!=null?cv(d,hi*2):null})).filter(p=>p.v!=null)}));
+  if(HS.xfd_month.length)s.push({label:"เฉลี่ยรายเดือน ทุกต้นทาง",short:"เฉลี่ย",color:css("--s4"),dash:1,
+    pts:HS.xfd_month.map(([d,v])=>({d,raw:v*2,v:cv(d,v*2)})).filter(p=>p.v!=null)});
+  legend($("lgh2"),s); lineChart($("hc2"),s,{x0:HX0,x1:HX1,gap:45,h:280,fmt:fmN(nat),alt:altN(nat),near:20});
+}
+function drawH3(){
+  const nat="VNDk",cv=cvN(nat),pv=$("hprov").value;
+  const st=[["Ri6","đẹp","--s3",0],["Ri6","xô","--s3",1],["Monthong","đẹp","--s1",0],["Monthong","xô","--s1",1]], s=[];
+  for(const [v,g,col,dash] of st){const e=Object.values(HS.vn).find(x=>x.province===pv&&x.variety===v&&x.grade===g);if(!e)continue;
+    s.push({label:`${v==="Ri6"?"Ri6":"หมอนทอง"} ${g==="đẹp"?"เกรดสวย (đẹp)":"คละ (xô)"}`,short:`${v==="Ri6"?"Ri6":"MT"} ${g}`,color:css(col),dash,
+      pts:e.pts.map(([d,val])=>({d,raw:val/1000,v:cv(d,val/1000)})).filter(p=>p.v!=null)})}
+  legend($("lgh3"),s); lineChart($("hc3"),s,{x0:HX0,x1:HX1,gap:45,h:260,fmt:fmN(nat),alt:altN(nat),near:5});
+}
+function drawH4(){
+  const top=HS.exp.top, cols=["--s1","--s4","--s3"];
+  const S=top.map((c,i)=>({key:c,label:HS.exp.names[c]||c,color:css(cols[i]),bar:1})).concat([{key:"OTHER",label:"อื่น ๆ",color:"#6e7681",bar:1}]);
+  const rows=HS.exp.m.map(([d,kg,all,usd,thb])=>({d,label:d.slice(0,7),vals:Object.fromEntries(Object.entries(kg).map(([k,v])=>[k,v/1000])),
+    tip:S.map(x=>kg[x.key]?`<div class="r">${sw(x)}${esc(x.label)}: <b>${f0(kg[x.key]/1000)}</b> ตัน</div>`:"").join("")+
+      `<div class="r mute">รวม ${f0(all/1000)} ตัน · มูลค่า ${fc("THB",thb/1e6)} ล้าน · ${fc("USD",usd/1e6)} ล้าน</div>`}));
+  legend($("lgh4"),S); barChart($("hc4"),S,rows,{x0:HX0,x1:HX1,stepDays:30.4,h:220});
+}
+function drawH5(){
+  const nat="THB";
+  const mk=(label,short,col,cn)=>({label,short,color:css(col),dash:0,pts:HS.exp.m.map(r=>{
+    const [d,,kgAll,usd,thb,cnkg,cnusd,cnthb]=r, kg=cn?cnkg:kgAll, b=cn?cnthb:thb, u=cn?cnusd:usd;
+    if(!kg||!b)return null; return {d,raw:b/kg,v:CUR==="USD"?u/kg:cvN(nat)(d,b/kg)}}).filter(p=>p&&p.v!=null)});
+  const s=[mk("ทุกประเทศ","ทั้งหมด","--s2",0),mk("ไปจีน","จีน","--s1",1)];
+  legend($("lgh5"),s); lineChart($("hc5"),s,{x0:HX0,x1:HX1,h:220,noband:1,fmt:fmN(nat),alt:altN(nat),thin:1});
+}
+function drawHist(){
+  if(!HS)return;
+  hdomain();
+  document.querySelectorAll("#hrng button").forEach(b=>b.classList.toggle("on",b.dataset.r===HRANGE));
+  document.querySelectorAll(".uhT").forEach(e=>e.textContent=unitN("THB"));
+  document.querySelectorAll(".uhC").forEach(e=>e.textContent=unitN("CNY"));
+  document.querySelectorAll(".uhV").forEach(e=>e.textContent=unitN("VNDk"));
+  const c=HS.counts||{};
+  $("hnote").textContent=`ราคาไทย ${(c.moc||0).toLocaleString()} วัน · ซินฟาตี้ ${c.xfd||0} · เวียดนาม ${(c.vn||0).toLocaleString()} · ส่งออก ${HS.exp.m.length} เดือน · สร้าง ${HS.built}`;
+  drawH1();drawH2();drawH3();drawH4();drawH5();
+}
+async function loadHist(){
+  try{const r=await fetch("history.json",{cache:"no-store"});if(!r.ok)return;HS=await r.json()}catch(e){return}
+  const pv=Object.values(HS.vn).reduce((a,v)=>(a[v.province]=(a[v.province]||0)+v.pts.length,a),{});
+  $("hprov").innerHTML=Object.entries(pv).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<option value="${esc(p)}">${esc(p)} · ${n}</option>`).join("");
+  $("hsec").hidden=false; drawHist();
 }
 
 // ---------- tiles ----------
@@ -434,6 +571,7 @@ async function load(){
   $("city").innerHTML=`<option value="ทั้งหมด">ทุกตลาด (รวม)</option>`+cities.map(([c,n])=>`<option value="${esc(c)}">${esc(tx(c))} ${esc(c)} · ${n}</option>`).join("");
   if(cur)$("city").value=cur;
   drawAll();setupFilters();drawTable();
+  if(!HS)loadHist();
 }
 function drawCharts(){domain();drawMarket();drawPorts();drawDoa();drawSpread();drawOrigin();drawMulti()}
 function drawAll(){
@@ -445,16 +583,18 @@ function drawAll(){
   const note=CUR==="CNY"||!a?"":` · แปลงด้วยอัตรา ECB ของแต่ละวัน (ล่าสุด 1 หยวน = ${CUR==="USD"?a.USD.toFixed(4)+" USD":a.THB.toFixed(3)+" บาท"})`;
   document.querySelectorAll(".fxnote").forEach(e=>e.textContent=note);
   document.querySelectorAll(".fxnote2").forEach(e=>e.textContent=CUR==="CNY"||!a?"":note+` · ด่อง→หยวน จาก currency-api (ล่าสุด 1 หยวน = ${Math.round(a.VND).toLocaleString()} ด่อง)`);
-  drawTiles();drawCharts();drawTable();
+  drawTiles();drawCharts();drawTable();drawHist();
 }
 $("cur").onchange=()=>{CUR=$("cur").value;store("durian_cur",CUR);drawAll()};
 document.querySelectorAll("#rng button").forEach(b=>b.onclick=()=>{RANGE=b.dataset.r;store("durian_range",RANGE);drawAll()});
 $("band").onchange=()=>{BAND=$("band").checked;store("durian_band",BAND?"1":"0");drawCharts()};
+document.querySelectorAll("#hrng button").forEach(b=>b.onclick=()=>{HRANGE=b.dataset.r;store("durian_hrange",HRANGE);drawHist()});
+$("hprov").onchange=drawH3;
 $("city").onchange=drawMarket;$("grade").onchange=drawOrigin;$("sgrade").onchange=drawSpread;
 for(const id of["fv","fc","fu"])$(id).onchange=drawTable;
 $("fq").oninput=drawTable;
 document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".tabs button[data-t]").forEach(x=>x.classList.toggle("on",x===b));$("fv").value="";$("fc").value="";setupFilters();drawTable()});
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&!D.error)drawCharts()},150)});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&!D.error)drawCharts();drawHist()},150)});
 $("upd").onclick=async()=>{
   $("upd").disabled=true;$("upd").textContent="กำลังอัปเดต…";
   await fetch("api/update",{method:"POST"});

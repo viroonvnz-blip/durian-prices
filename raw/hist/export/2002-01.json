@@ -1,0 +1,93 @@
+[
+{
+"acc_quantity": "2494700.0000",
+"acc_value_baht": "36311004.0000",
+"acc_value_usd": "831676.6835",
+"country_code": "HK",
+"country_name_en": "HONG KONG",
+"country_name_th": "ฮ่องกง",
+"month": "01",
+"quantity": "2494700.0000",
+"value_baht": "36311004.0000",
+"value_usd": "831676.6835",
+"year": "2002"
+},
+{
+"acc_quantity": "1557801.0000",
+"acc_value_baht": "36255404.0000",
+"acc_value_usd": "830403.2066",
+"country_code": "TW",
+"country_name_en": "TAIWAN",
+"country_name_th": "ไต้หวัน",
+"month": "01",
+"quantity": "1557801.0000",
+"value_baht": "36255404.0000",
+"value_usd": "830403.2066",
+"year": "2002"
+},
+{
+"acc_quantity": "106709.0000",
+"acc_value_baht": "3295540.0000",
+"acc_value_usd": "75481.9056",
+"country_code": "ID",
+"country_name_en": "INDONESIA",
+"country_name_th": "อินโดนีเซีย",
+"month": "01",
+"quantity": "106709.0000",
+"value_baht": "3295540.0000",
+"value_usd": "75481.9056",
+"year": "2002"
+},
+{
+"acc_quantity": "20070.0000",
+"acc_value_baht": "672784.0000",
+"acc_value_usd": "15409.6198",
+"country_code": "US",
+"country_name_en": "U.S.A.",
+"country_name_th": "สหรัฐอเมริกา",
+"month": "01",
+"quantity": "20070.0000",
+"value_baht": "672784.0000",
+"value_usd": "15409.6198",
+"year": "2002"
+},
+{
+"acc_quantity": "18216.0000",
+"acc_value_baht": "649511.0000",
+"acc_value_usd": "14876.5689",
+"country_code": "CA",
+"country_name_en": "CANADA",
+"country_name_th": "แคนาดา",
+"month": "01",
+"quantity": "18216.0000",
+"value_baht": "649511.0000",
+"value_usd": "14876.5689",
+"year": "2002"
+},
+{
+"acc_quantity": "1079.0000",
+"acc_value_baht": "47108.0000",
+"acc_value_usd": "1078.9739",
+"country_code": "KR",
+"country_name_en": "S. KOREA",
+"country_name_th": "เกาหลีใต้",
+"month": "01",
+"quantity": "1079.0000",
+"value_baht": "47108.0000",
+"value_usd": "1078.9739",
+"year": "2002"
+},
+{
+"acc_quantity": "7000.0000",
+"acc_value_baht": "46987.0000",
+"acc_value_usd": "1076.2025",
+"country_code": "SG",
+"country_name_en": "SINGAPORE",
+"country_name_th": "สิงคโปร์",
+"month": "01",
+"quantity": "7000.0000",
+"value_baht": "46987.0000",
+"value_usd": "1076.2025",
+"year": "2002"
+}
+]

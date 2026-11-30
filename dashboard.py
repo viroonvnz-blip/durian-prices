@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 PORT = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--port=")), 8795)
 AUTO_H = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--auto=")), 0.0)
-CSV = {"market_prices.csv", "origin_vn.csv", "border_containers.csv", "thai_doa_export.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"}
+CSV = {"hist_moc.csv", "hist_xinfadi.csv", "hist_vn.csv", "hist_export.csv", "market_prices.csv", "origin_vn.csv", "border_containers.csv", "thai_doa_export.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"}
 _job = {"running": False, "last": "", "log": "", "t": 0}
 _lock = threading.Lock()
 
@@ -73,6 +73,11 @@ class H(BaseHTTPRequestHandler):
             if not os.path.exists(fn):
                 return self._send('{"error":"ยังไม่มีข้อมูล กด อัปเดตตอนนี้"}', "application/json", 404)
             return self._send(open(fn, "rb").read(), "application/json; charset=utf-8")
+        if p == "/history.json":
+            fn = os.path.join(DATA, "history.json")
+            if os.path.exists(fn):
+                return self._send(open(fn, "rb").read(), "application/json; charset=utf-8")
+            return self._send("{}", "application/json", 404)
         if p == "/api/status":
             return self._send(json.dumps(_job, ensure_ascii=False), "application/json; charset=utf-8")
         if p.startswith("/data/") and p[6:] in CSV:

@@ -22,7 +22,8 @@ def main():
         os.close(fd)
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         print(f"==== {time.strftime('%Y-%m-%d %H:%M:%S')} update", flush=True)
-        for s in ("fetch.py", "fx.py", "build.py"):
+        # history.py ไม่ทำให้รอบพัง (แหล่งไหนล่มข้ามไป) · MOC จำกัดเวลา 8 นาที/รอบ ที่เหลือทำต่อรอบหน้า
+        for s in ("fetch.py", "fx.py", "history.py", "build.py", "build_hist.py"):
             r = subprocess.run([sys.executable, "-u", os.path.join(HERE, s)], cwd=HERE, env=env)
             if r.returncode != 0:
                 print(f"{s} FAIL exit {r.returncode}", flush=True)

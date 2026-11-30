@@ -8,7 +8,7 @@ import os, sys, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA, SITE = os.path.join(HERE, "data"), os.path.join(HERE, "site")
-FILES = ["market_prices.csv", "origin_vn.csv", "border_containers.csv", "thai_doa_export.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"]
+FILES = ["hist_moc.csv", "hist_xinfadi.csv", "hist_vn.csv", "hist_export.csv", "market_prices.csv", "origin_vn.csv", "border_containers.csv", "thai_doa_export.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"]
 
 
 def main():
@@ -18,8 +18,11 @@ def main():
     os.makedirs(os.path.join(SITE, "data"))
     shutil.copy(os.path.join(HERE, "dashboard.html"), os.path.join(SITE, "index.html"))
     shutil.copy(os.path.join(DATA, "dashboard.json"), os.path.join(SITE, "data.json"))
+    if os.path.exists(os.path.join(DATA, "history.json")):
+        shutil.copy(os.path.join(DATA, "history.json"), os.path.join(SITE, "history.json"))
     for f in FILES:
-        shutil.copy(os.path.join(DATA, f), os.path.join(SITE, "data", f))
+        if os.path.exists(os.path.join(DATA, f)):
+            shutil.copy(os.path.join(DATA, f), os.path.join(SITE, "data", f))
     open(os.path.join(SITE, ".nojekyll"), "w").close()
     total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(SITE) for f in fs)
     print(f"site/: {2 + len(FILES)} ไฟล์ · {total / 1e6:.1f} MB")
