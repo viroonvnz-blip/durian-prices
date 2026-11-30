@@ -1,0 +1,60 @@
+name: scrape-and-publish
+
+# ดึงรายงานทุเรียนใหม่ทุก 6 ชม. (เวลา UTC = ไทย 07:05 13:05 19:05 01:05)
+# เก็บหน้า HTML ดิบ + อัตราแลกเปลี่ยนไว้ใน raw/ (commit กลับ repo) แล้วสร้าง data/ ใหม่และ deploy ขึ้น GitHub Pages
+on:
+  schedule:
+    - cron: "5 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["raw/**", "README.md"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: fetch + fx + build
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -u update.py
+      - name: commit new raw pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw
+          if git diff --cached --quiet; then
+            echo "raw/ ไม่เปลี่ยน"
+          else
+            git commit -m "raw: $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
+      - name: make site
+        run: python make_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,11 @@
+# สร้างใหม่ได้จาก raw/ ทุกรอบ ไม่ต้องเก็บใน git
+data/
+site/
+# log / ล็อก / ไฟล์ชั่วคราว ของเครื่องนี้
+*.log
+*.err
+logs_update.txt
+update.lock
+*.tmp
+__pycache__/
+.claude/
