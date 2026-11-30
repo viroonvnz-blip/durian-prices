@@ -605,7 +605,7 @@ $("upd").onclick=async()=>{
 };
 load();
 // ปุ่มอัปเดตมีเฉพาะตอนรันผ่าน dashboard.py (บน GitHub Pages ไม่มี api)
-fetch("api/status").then(r=>{if(r.ok)$("upd").hidden=false}).catch(()=>{});
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))fetch("api/status").then(r=>{if(r.ok)$("upd").hidden=false}).catch(()=>{});
 </script>
 </body>
 </html>
