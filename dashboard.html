@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ราคาทุเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0e1116;--panel:#161b22;--line:#262d36;--grid:#20262e;--text:#e6edf3;--mute:#8b949e;--acc:#4ea1ff;--good:#3fb950;--bad:#f85149;--warn:#d29922;
 --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI","Leelawadee UI","Microsoft YaHei",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:300 14px/1.55 "Kanit",system-ui,"Segoe UI","Leelawadee UI","Microsoft YaHei",sans-serif}
+b,strong,h1,h2,th,.tile .v{font-weight:500}
 .wrap{max-width:1280px;margin:auto;padding:20px 16px 60px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}
 h1{font-size:20px;margin:0}
@@ -17,11 +21,11 @@ h2{font-size:15px;margin:0 0 4px}
 .sm{font-size:12px}
 .sp{flex:1}
 a{color:var(--acc);text-decoration:none}
-button,select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
+button,select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;font-weight:400}
 button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.tile .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+.tile .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
 .tile .d{font-size:12px;color:var(--mute)}
 .up{color:var(--bad)}.down{color:var(--good)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
