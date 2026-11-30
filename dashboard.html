@@ -12,17 +12,21 @@
 --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:300 14px/1.55 "Kanit",system-ui,"Segoe UI","Leelawadee UI","Microsoft YaHei",sans-serif}
-b,strong,h1,h2,th,.tile .v{font-weight:500}
+b,strong,h1,h2,h3,th,.tile .v{font-weight:500}
 .wrap{max-width:1280px;margin:auto;padding:20px 16px 60px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 0;margin-bottom:10px;background:var(--bg);border-bottom:1px solid var(--line)}
 h1{font-size:20px;margin:0}
 h2{font-size:15px;margin:0 0 4px}
+h3{font-size:13px;margin:0 0 2px}
 .mute{color:var(--mute)}
 .sm{font-size:12px}
 .sp{flex:1}
 a{color:var(--acc);text-decoration:none}
 button,select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;font-weight:400}
 button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on,.tabs button.on{border-color:var(--acc);color:var(--acc);position:relative}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .tile .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -30,15 +34,18 @@ button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opaci
 .up{color:var(--bad)}.down{color:var(--good)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin:4px 0}
-.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.legend span.hid{opacity:.35;text-decoration:line-through}
 .chart{position:relative;width:100%}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-.tip{position:absolute;pointer-events:none;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;display:none;z-index:2;box-shadow:0 4px 14px #0008}
+.tip{position:absolute;pointer-events:none;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;display:none;z-index:3;box-shadow:0 4px 14px #0008}
 .tip b{font-weight:600}
 .alt{display:block;font-size:11px;color:var(--mute);font-weight:400;white-space:nowrap}
 .tile .alt{font-size:12.5px;margin:2px 0 4px}
 .tip .r{display:flex;align-items:flex-start;gap:6px;margin-top:3px}.tip .r svg{margin-top:6px}
+.multi{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:6px}
+.multi .panel{border:1px solid var(--line);border-radius:8px;padding:8px 8px 2px}
 .tablebox{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:12.5px}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -46,10 +53,8 @@ th{position:sticky;top:0;background:#1b222b;font-weight:600;z-index:1}
 td:first-child{white-space:nowrap}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.off td{color:var(--mute)}
-.tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:11px;border:1px solid var(--line)}
-.tabs button.on{border-color:var(--acc);color:var(--acc)}
 pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overflow:auto}
-@media(max-width:640px){.tile .v{font-size:20px}}
+@media(max-width:640px){.tile .v{font-size:20px}.multi{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -57,22 +62,53 @@ pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overf
 <header>
  <h1>ราคาทุเรียน <span class="mute sm">ข้อมูลจาก <a href="https://www.xiaoju365.net/durian-daily.php" target="_blank" rel="noopener">xiaoju365.net</a> (รายงาน DIN)</span></h1>
  <span class="sp"></span>
- <label class="sm">สกุลเงิน <select id="cur"><option value="THB">บาท ฿</option><option value="USD">USD $</option><option value="CNY">ต้นฉบับ (หยวน / ด่อง)</option></select></label>
  <span id="built" class="mute sm"></span>
  <button id="upd" hidden>อัปเดตตอนนี้</button>
 </header>
+
+<div class="bar">
+ <label class="sm">สกุลเงิน <select id="cur"><option value="THB">บาท ฿</option><option value="USD">USD $</option><option value="CNY">ต้นฉบับ (หยวน / ด่อง)</option></select></label>
+ <span class="sm">ช่วงเวลา <span class="seg" id="rng"><button data-r="7">7 วัน</button><button data-r="30">30 วัน</button><button data-r="90">90 วัน</button><button data-r="all">ทั้งหมด</button></span></span>
+ <label class="sm"><input type="checkbox" id="band" checked> แถบช่วงต่ำ–สูง</label>
+ <span class="sp"></span>
+ <span class="mute sm">ทุกกราฟใช้แกนวันที่เดียวกัน · คลิกชื่อในคำอธิบายเพื่อซ่อน/แสดงเส้น</span>
+</div>
 
 <div class="tiles" id="tiles"></div>
 
 <section class="card">
  <h2>ราคาขายส่งในตลาดจีน (<span class="u1"></span>)</h2>
- <div class="mute sm">ค่ามัธยฐานของรายการที่รู้น้ำหนักกล่อง · ราคากล่องหารน้ำหนัก (斤 = 0.5 กก.) · วันที่ = วันที่ของรายงาน<span class="fxnote"></span></div>
+ <div class="mute sm">เส้น = ค่ามัธยฐานของรายการที่รู้น้ำหนักกล่อง · แถบ = ต่ำสุด–สูงสุดของวันนั้น · ราคากล่องหารน้ำหนัก (斤 = 0.5 กก.) · วันที่ = วันที่ของรายงาน<span class="fxnote"></span></div>
  <div class="filters">
   <label>ตลาด <select id="city"></select></label>
   <span class="sp"></span>
   <div class="legend" id="lg1"></div>
  </div>
  <div class="chart" id="c1"></div>
+</section>
+
+<section class="card">
+ <h2>ตู้ทุเรียนผ่านด่านบกเข้าจีน (ตู้/วัน)</h2>
+ <div class="mute sm">ด่านบกจีน–เวียดนาม/ลาว รวมทุกด่าน · เวียดนามใช้ค่ากลางของ 2 แหล่ง (A/B) ช่วงจริงดูได้ตอนชี้เมาส์ · ไม่ใช่ปริมาณนำเข้าทั้งประเทศ</div>
+ <div class="filters"><span class="sp"></span><div class="legend" id="lg3"></div></div>
+ <div class="chart" id="c3"></div>
+</section>
+
+<section class="card">
+ <h2>ไทยส่งออกทุเรียนไปจีน (ตัน/วัน · กรมวิชาการเกษตร DOA)</h2>
+ <div class="mute sm">น้ำหนักตามใบรับรองส่งออกฝั่งไทย ทุกเส้นทาง · วันที่ไม่มีรายงานเว้นว่าง ไม่นับเป็น 0</div>
+ <div class="chart" id="c4"></div>
+</section>
+
+<section class="card">
+ <h2>ส่วนต่าง: ราคาตลาดจีน − ราคาหน้าสวนเวียดนาม (<span class="u1"></span>)</h2>
+ <div class="mute sm">หมอนทองเวียดนามในตลาดจีน (มัธยฐานทุกตลาด) ลบราคาหน้าสวนเกรดเดียวกัน ต่อ กก. · ใช้เฉพาะวันที่มีทั้ง 2 ราคา · ราคาสวนเป็นผลทั้งลูก ราคาตลาดเป็นกล่อง จึงเป็นค่าประมาณ (รวมค่าขนส่ง ภาษี กำไรคนกลาง)</div>
+ <div class="filters">
+  <label>เกรด <select id="sgrade"><option>A</option><option>B</option></select></label>
+  <span class="sp"></span>
+  <div class="legend" id="lg5"></div>
+ </div>
+ <div class="chart" id="c5"></div>
 </section>
 
 <section class="card">
@@ -87,6 +123,13 @@ pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overf
 </section>
 
 <section class="card">
+ <h2>แยกตามตลาด · เกรด A (<span class="u1"></span>)</h2>
+ <div class="mute sm">สเกลแกนตั้งเท่ากันทุกช่อง เทียบระดับราคาข้ามตลาดได้ตรง ๆ · แสดงเฉพาะตลาดที่มีข้อมูลอย่างน้อย 10 รายการ</div>
+ <div class="filters"><span class="sp"></span><div class="legend" id="lg6"></div></div>
+ <div class="multi" id="c6"></div>
+</section>
+
+<section class="card">
  <div class="filters tabs">
   <h2 style="margin-right:8px">ข้อมูลรายการ</h2>
   <button data-t="m" class="on">ราคาตลาดจีน</button>
@@ -95,6 +138,8 @@ pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overf
   <span class="sm">ดาวน์โหลด:
    <a href="data/market_prices.csv">market_prices.csv</a> ·
    <a href="data/origin_vn.csv">origin_vn.csv</a> ·
+   <a href="data/border_containers.csv">border_containers.csv</a> ·
+   <a href="data/thai_doa_export.csv">thai_doa_export.csv</a> ·
    <a href="data/all_tables.csv">all_tables.csv</a> ·
    <a href="data/all_cells.csv">all_cells.csv</a> ·
    <a href="data/durian.sqlite">durian.sqlite</a></span>
@@ -116,22 +161,22 @@ pre{white-space:pre-wrap;font-size:11px;color:var(--mute);max-height:220px;overf
 const TH={"越南金枕":"หมอนทองเวียดนาม","泰国金枕":"หมอนทองไทย","得乐":"ดั๊กลัก","湄公河":"แม่โขง","林同":"ลัมดง","其他/未注明":"อื่น/ไม่ระบุ",
 "广州":"กว่างโจว","嘉兴":"เจียซิง","高碑店":"เกาเป่ยเตี้ยน","昆明":"คุนหมิง","重庆":"ฉงชิ่ง","西安":"ซีอาน","郑州":"เจิ้งโจว","上海":"เซี่ยงไฮ้",
 "临沂":"หลินอี๋","沈阳":"เสิ่นหยาง","南昌":"หนานชาง","孝感":"เซี่ยวกั่น","华东":"จีนตะวันออก","Ri6 干尧":"Ri6","猫山王":"มูซังคิง","黑刺":"หนามดำ"};
-const tl=s=>TH[s]?`${TH[s]} <span class="mute">${s}</span>`:esc(s);
 const tx=s=>TH[s]||s;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const DAY=864e5, t=d=>Date.parse(d+"T00:00:00Z");
+const DAY=864e5, t=d=>Date.parse(d+"T00:00:00Z"), iso=ms=>new Date(ms).toISOString().slice(0,10);
 const f1=v=>v==null?"—":(Math.round(v*10)/10).toLocaleString("th-TH",{maximumFractionDigits:1});
-let D=null, tab="m";
-let CUR="THB"; try{CUR=localStorage.getItem("durian_cur")||"THB"}catch(e){}
+const f0=v=>v==null?"—":Math.round(v).toLocaleString("th-TH");
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, load_=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+let D=null, tab="m", CUR=load_("durian_cur","THB"), RANGE=load_("durian_range","all"), BAND=load_("durian_band","1")==="1";
+const HIDE=new Set();
 const U1={THB:"บาท/กก.",USD:"USD/กก.",CNY:"หยวน/กก."}, U2={THB:"บาท/กก.",USD:"USD/กก.",CNY:"พันด่อง/กก."};
 const fx=d=>D.fx&&D.fx[d];
 // ตลาดจีน: หยวน/กก. -> สกุลที่เลือก ด้วยอัตรา ณ วันที่รายงาน
 const cm=(d,v)=>v==null?null:CUR==="CNY"?v:(fx(d)?v*fx(d)[CUR]:null);
 // หน้าสวน: พันด่อง/กก. -> หยวน -> สกุลที่เลือก
 const co=(d,v)=>v==null?null:CUR==="CNY"?v:(fx(d)&&fx(d).VND?v*1000/fx(d).VND*fx(d)[CUR]:null);
-const fm=v=>v==null?"—":CUR==="USD"?(Math.round(v*100)/100).toFixed(2):f1(v);
 // แสดงราคาหลายสกุล: สกุลหลัก (ที่เลือก) + สกุลอื่นบรรทัดล่าง
 const SYM={THB:"฿",USD:"$",CNY:"¥"};
 const fc=(c,v)=>v==null?"—":c==="VND"?"₫"+f1(v)+"k":SYM[c]+(c==="USD"?(Math.round(v*100)/100).toFixed(2):f1(v));
@@ -144,97 +189,213 @@ function dual(v,origin){
   return {main:fc(prim,v[prim]),alt:rest.map(c=>fc(c,v[c])).join(" · ")};
 }
 const dualHtml=(v,origin)=>{const z=dual(v,origin);return `<b>${z.main}</b><span class="alt">${z.alt}</span>`};
+const fmM=v=>fc(CUR,v), fmO=v=>fc(CUR==="CNY"?"VND":CUR,v);
 
-// ---------- line chart (SVG, หนึ่งแกน y, hover crosshair) ----------
-function lineChart(el, series, o){
-  el.innerHTML="";
-  const all=series.flatMap(s=>s.pts);
-  if(!all.length){el.innerHTML='<div class="mute sm" style="padding:30px 0">ไม่มีข้อมูลพอสำหรับตัวกรองนี้</div>';return}
-  const W=Math.max(el.clientWidth,320), H=o.h||300, m={l:44,r:W<600?12:130,t:10,b:26};
-  const x0=Math.min(...all.map(p=>t(p.d))), x1=Math.max(...all.map(p=>t(p.d)));
-  let y0=Math.min(...all.map(p=>p.v)), y1=Math.max(...all.map(p=>p.v));
-  const pad=(y1-y0)*.12||y1*.1||1; y0=Math.max(0,y0-pad); y1=y1+pad;
-  const step=nice((y1-y0)/5); y0=Math.floor(y0/step)*step; y1=Math.ceil(y1/step)*step;
-  const X=v=>m.l+(x1===x0?.5:(v-x0)/(x1-x0))*(W-m.l-m.r), Y=v=>m.t+(1-(v-y0)/(y1-y0))*(H-m.t-m.b);
+// ---------- ช่วงเวลา (แกน x ร่วมทุกกราฟ) ----------
+let X0=0,X1=0;
+function domain(){
+  const ds=[...D.market_rows.map(r=>r.report_date),...D.origin_rows.map(r=>r.report_date),...Object.keys(D.ports||{}),...Object.keys(D.doa||{})].sort();
+  X1=t(ds[ds.length-1]); X0=RANGE==="all"?t(ds[0]):X1-(+RANGE-1)*DAY;
+}
+const inX=d=>{const v=t(d);return v>=X0&&v<=X1};
+const M={l:54,r:132,t:10,b:26};   // ระยะขอบเท่ากันทุกกราฟ แกนวันที่จึงตรงกันแนวตั้ง
+
+function axisX(add,X,H,m,W){
+  const days=(X1-X0)/DAY, every=days>150?30:days>60?14:days>25?7:days>10?2:1;
+  let v=X0; if(every>=7){const d=new Date(v);v+=((8-d.getUTCDay())%7)*DAY}   // เริ่มที่วันจันทร์
+  for(;v<=X1;v+=every*DAY){const d=new Date(v);
+    add("text",{x:X(v),y:H-6,"text-anchor":"middle",fill:css("--mute"),"font-size":11}).textContent=`${d.getUTCDate()}/${d.getUTCMonth()+1}`}
+}
+function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+function svgOf(el,W,H){
   const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg");
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const add=(tag,a,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e};
-  for(let v=y0;v<=y1+1e-9;v+=step){
-    add("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css("--grid"),"stroke-width":1});
-    add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",fill:css("--mute"),"font-size":11}).textContent=(o.fmt||fm)(v);
+  el.appendChild(svg); const tip=document.createElement("div"); tip.className="tip"; el.appendChild(tip);
+  return {svg,add,tip};
+}
+function placeTip(tip,svg,W,cx){
+  const r=svg.getBoundingClientRect(), px=cx*r.width/W, w=tip.offsetWidth;
+  tip.style.left=(px+14+w>r.width?Math.max(px-w-14,0):px+14)+"px"; tip.style.top="6px";
+}
+const sw=(s,w=16)=>`<svg width="${w}" height="8"><line x1="0" x2="${w}" y1="4" y2="4" stroke="${s.color}" stroke-width="${s.bar?8:2}" stroke-dasharray="${s.dash?'4 2':''}"/></svg>`;
+
+// ---------- line chart: เส้นมัธยฐาน + แถบต่ำ–สูง, แกน y เดียว, hover crosshair ----------
+function lineChart(el, series, o={}){
+  el.innerHTML="";
+  series=series.filter(s=>!HIDE.has(s.label)).map(s=>({...s,pts:s.pts.filter(p=>inX(p.d))}));
+  const all=series.flatMap(s=>s.pts);
+  if(!all.length){el.innerHTML='<div class="mute sm" style="padding:30px 0">ไม่มีข้อมูลในช่วงเวลานี้</div>';return}
+  const W=Math.max(el.clientWidth,300), H=o.h||300, m=o.compact?{l:44,r:10,t:8,b:22}:(W<600?{...M,r:12}:M);
+  const band=BAND&&!o.noband;
+  let y0,y1;
+  if(o.y){[y0,y1]=o.y}else{
+    const vals=all.flatMap(p=>band&&p.lo!=null?[p.lo,p.hi]:[p.v]);
+    y0=Math.min(...vals,o.zero?0:Infinity); y1=Math.max(...vals,o.zero?0:-Infinity);
+    const pad=(y1-y0)*.08||Math.abs(y1)*.1||1; if(!(o.zero&&y0===0))y0=Math.max(o.zero?-Infinity:0,y0-pad); y1+=pad;
+    const st=nice((y1-y0)/5); y0=Math.floor(y0/st)*st; y1=Math.ceil(y1/st)*st;
   }
-  const days=(x1-x0)/DAY, every=days>120?30:days>40?7:days>14?3:1;
-  for(let v=x0;v<=x1;v+=every*DAY){
-    const d=new Date(v);
-    add("text",{x:X(v),y:H-6,"text-anchor":"middle",fill:css("--mute"),"font-size":11}).textContent=`${d.getUTCDate()}/${d.getUTCMonth()+1}`;
+  const step=nice((y1-y0)/(o.compact?3:5));
+  const X=v=>m.l+(X1===X0?.5:(v-X0)/(X1-X0))*(W-m.l-m.r), Y=v=>m.t+(1-(v-y0)/(y1-y0))*(H-m.t-m.b);
+  const {svg,add,tip}=svgOf(el,W,H);
+  for(let v=Math.ceil(y0/step)*step;v<=y1+1e-9;v+=step){
+    add("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css(Math.abs(v)<1e-9&&o.zero?"--mute":"--grid"),"stroke-width":1});
+    add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",fill:css("--mute"),"font-size":11}).textContent=(o.fmt||f1)(v);
+  }
+  axisX(add,X,H,m,W);
+  if(band)for(const s of series){   // แถบต่ำ–สูง (โปร่ง) ใต้เส้น
+    const p=s.pts.filter(q=>q.lo!=null&&q.hi!=null); if(p.length<2)continue;
+    const up=p.map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.hi).toFixed(1)}`), dn=p.slice().reverse().map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.lo).toFixed(1)}`);
+    add("polygon",{points:up.concat(dn).join(" "),fill:s.color,opacity:s.dash?.07:.13});
   }
   const ends=[];
   for(const s of series){
     if(!s.pts.length)continue;
-    const p=s.pts.map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.v).toFixed(1)}`).join(" ");
-    add("polyline",{points:p,fill:"none",stroke:s.color,"stroke-width":2,"stroke-dasharray":s.dash?"6 4":"","stroke-linejoin":"round"});
-    for(const q of s.pts)add("circle",{cx:X(t(q.d)),cy:Y(q.v),r:3,fill:s.color,stroke:css("--panel"),"stroke-width":2});
+    add("polyline",{points:s.pts.map(q=>`${X(t(q.d)).toFixed(1)},${Y(q.v).toFixed(1)}`).join(" "),fill:"none",stroke:s.color,"stroke-width":2,"stroke-dasharray":s.dash?"6 4":"","stroke-linejoin":"round"});
+    if(s.pts.length<=90)for(const q of s.pts)add("circle",{cx:X(t(q.d)),cy:Y(q.v),r:o.compact?2.5:3,fill:s.color,stroke:css("--panel"),"stroke-width":1.5});
     const l=s.pts[s.pts.length-1]; ends.push({y:Y(l.v),x:X(t(l.d)),s,v:l.v});
   }
-  if(m.r>40){ // direct labels ปลายเส้น กันทับกัน
+  if(!o.compact&&m.r>40){ // direct labels ปลายเส้น กันทับกัน
     ends.sort((a,b)=>a.y-b.y);
     for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
     for(const e of ends){
-      add("line",{x1:e.x+6,x2:e.x+16,y1:e.y,y2:e.y,stroke:e.s.color,"stroke-width":2,"stroke-dasharray":e.s.dash?"3 2":""});
-      add("text",{x:e.x+20,y:e.y+4,fill:css("--text"),"font-size":11}).textContent=`${e.s.short} ${(o.fmt||fm)(e.v)}`;
+      add("line",{x1:W-m.r+6,x2:W-m.r+16,y1:e.y,y2:e.y,stroke:e.s.color,"stroke-width":2,"stroke-dasharray":e.s.dash?"3 2":""});
+      add("text",{x:W-m.r+20,y:e.y+4,fill:css("--text"),"font-size":11}).textContent=`${e.s.short} ${(o.fmt||f1)(e.v)}`;
     }
   }
   const cross=add("line",{y1:m.t,y2:H-m.b,stroke:css("--mute"),"stroke-width":1,opacity:0});
   const hit=add("rect",{x:m.l,y:0,width:W-m.l-m.r,height:H,fill:"transparent"});
-  el.appendChild(svg);
-  const tip=document.createElement("div"); tip.className="tip"; el.appendChild(tip);
   const dates=[...new Set(all.map(p=>p.d))].sort();
   const move=ev=>{
     const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)*W/r.width;
     let best=dates[0];for(const d of dates)if(Math.abs(X(t(d))-sx)<Math.abs(X(t(best))-sx))best=d;
     const cx=X(t(best)); cross.setAttribute("x1",cx);cross.setAttribute("x2",cx);cross.setAttribute("opacity",.6);
     const rows=series.map(s=>({s,p:s.pts.find(q=>q.d===best)})).filter(z=>z.p);
-    tip.innerHTML=`<b>${best}</b>`+rows.map(({s,p})=>`<div class="r"><svg width="16" height="6"><line x1="0" x2="16" y1="3" y2="3" stroke="${s.color}" stroke-width="2" stroke-dasharray="${s.dash?'4 2':''}"/></svg><span>${esc(s.label)}: <b>${(o.fmt||fm)(p.v)}</b> <span class="mute">${p.lo!=null?`(${(o.fmt||fm)(p.lo)}–${(o.fmt||fm)(p.hi)}, ${p.n} รายการ)`:""}</span>${o.alt?`<span class="alt">${o.alt(p)}</span>`:""}</span></div>`).join("");
-    tip.style.display="block";
-    const px=cx*r.width/W, w=tip.offsetWidth;
-    tip.style.left=(px+12+w>r.width?Math.max(px-w-12,0):px+12)+"px";
-    tip.style.top="8px";
+    tip.innerHTML=`<b>${best}</b>`+rows.map(({s,p})=>`<div class="r">${sw(s)}<span>${esc(s.label)}: <b>${(o.fmt||f1)(p.v)}</b> <span class="mute">${p.lo!=null&&p.n?`(${(o.fmt||f1)(p.lo)}–${(o.fmt||f1)(p.hi)}, ${p.n} รายการ)`:""}</span>${o.alt?`<span class="alt">${o.alt(p,s)}</span>`:""}</span></div>`).join("");
+    tip.style.display="block"; placeTip(tip,svg,W,cx);
   };
   hit.addEventListener("mousemove",move);hit.addEventListener("touchstart",e=>move(e.touches[0]),{passive:true});
   hit.addEventListener("mouseleave",()=>{tip.style.display="none";cross.setAttribute("opacity",0)});
 }
-function nice(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
-const pts=(obj,cv)=>Object.entries(obj||{}).map(([d,o])=>({d,raw:o.med,v:cv(d,o.med),lo:cv(d,o.min),hi:cv(d,o.max),n:o.n})).filter(p=>p.v!=null).sort((a,b)=>a.d<b.d?-1:1);
-function legend(el,series){el.innerHTML=series.map(s=>`<span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${s.color}" stroke-width="2" stroke-dasharray="${s.dash?'5 3':''}"/></svg>${esc(s.label)}</span>`).join("")}
 
-// ---------- กราฟ ----------
+// ---------- stacked bar chart (ปริมาณ) ----------
+function barChart(el, series, rows, o={}){
+  // rows: [{d, vals:{key:v}, tip:html}] · series: [{key,label,color,bar:1}]
+  el.innerHTML="";
+  series=series.filter(s=>!HIDE.has(s.label));
+  rows=rows.filter(r=>inX(r.d));
+  if(!rows.length){el.innerHTML='<div class="mute sm" style="padding:30px 0">ไม่มีข้อมูลในช่วงเวลานี้</div>';return}
+  const W=Math.max(el.clientWidth,300), H=o.h||200, m=W<600?{...M,r:12}:M;
+  const tot=r=>series.reduce((a,s)=>a+(r.vals[s.key]||0),0);
+  let y1=Math.max(...rows.map(tot))*1.08||1; const step=nice(y1/4); y1=Math.ceil(y1/step)*step;
+  const X=v=>m.l+(X1===X0?.5:(v-X0)/(X1-X0))*(W-m.l-m.r), Y=v=>m.t+(1-v/y1)*(H-m.t-m.b);
+  const bw=Math.max(2,Math.min(22,(W-m.l-m.r)/((X1-X0)/DAY+1)*.72));
+  const {svg,add,tip}=svgOf(el,W,H);
+  for(let v=0;v<=y1+1e-9;v+=step){
+    add("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:css(v===0?"--mute":"--grid"),"stroke-width":1});
+    add("text",{x:m.l-6,y:Y(v)+4,"text-anchor":"end",fill:css("--mute"),"font-size":11}).textContent=f0(v);
+  }
+  axisX(add,X,H,m,W);
+  const hi=add("rect",{y:m.t,height:H-m.t-m.b,width:bw+6,fill:css("--text"),opacity:0});
+  for(const r of rows){
+    let acc=0; const cx=X(t(r.d)), segs=series.filter(s=>r.vals[s.key]>0);
+    segs.forEach((s,i)=>{
+      const v=r.vals[s.key], yTop=Y(acc+v), yBot=Y(acc), top=i===segs.length-1;
+      const h=Math.max(1,yBot-yTop-(i>0?2:0)), y=yTop, rad=top?Math.min(3,h/2,bw/2):0;   // ช่องว่าง 2px ระหว่างชั้น, มุมมนเฉพาะปลายบน
+      add("path",{d:`M${cx-bw/2},${y+h} V${y+rad} Q${cx-bw/2},${y} ${cx-bw/2+rad},${y} H${cx+bw/2-rad} Q${cx+bw/2},${y} ${cx+bw/2},${y+rad} V${y+h} Z`,fill:s.color});
+      acc+=v;
+    });
+  }
+  const hit=add("rect",{x:m.l,y:0,width:W-m.l-m.r,height:H,fill:"transparent"});
+  const move=ev=>{
+    const rc=svg.getBoundingClientRect(), sx=(ev.clientX-rc.left)*W/rc.width;
+    let best=rows[0];for(const r of rows)if(Math.abs(X(t(r.d))-sx)<Math.abs(X(t(best.d))-sx))best=r;
+    const cx=X(t(best.d)); hi.setAttribute("x",cx-bw/2-3); hi.setAttribute("opacity",.06);
+    tip.innerHTML=`<b>${best.d}</b>`+best.tip; tip.style.display="block"; placeTip(tip,svg,W,cx);
+  };
+  hit.addEventListener("mousemove",move);hit.addEventListener("touchstart",e=>move(e.touches[0]),{passive:true});
+  hit.addEventListener("mouseleave",()=>{tip.style.display="none";hi.setAttribute("opacity",0)});
+}
+
+const pts=(obj,cv)=>Object.entries(obj||{}).map(([d,o])=>({d,raw:o.med,v:cv(d,o.med),lo:cv(d,o.min),hi:cv(d,o.max),n:o.n})).filter(p=>p.v!=null).sort((a,b)=>a.d<b.d?-1:1);
+function legend(el,series,redraw){
+  el.innerHTML=series.map((s,i)=>`<span data-i="${i}" class="${HIDE.has(s.label)?"hid":""}">${sw(s,22)}${esc(s.label)}</span>`).join("");
+  el.querySelectorAll("span[data-i]").forEach(x=>x.onclick=()=>{const l=series[+x.dataset.i].label;HIDE.has(l)?HIDE.delete(l):HIDE.add(l);drawCharts()});   // ชื่อเดียวกันซ่อนพร้อมกันทุกกราฟ
+}
+
+// ---------- กราฟแต่ละตัว ----------
 const MK=[["越南金枕","A","--s1",0],["越南金枕","B","--s1",1],["泰国金枕","A","--s2",0],["泰国金枕","B","--s2",1]];
+const mkSeries=(src,c)=>MK.map(([v,g,col,dash])=>({label:`${tx(v)} เกรด ${g}`,short:`${v==="越南金枕"?"VN":"TH"}-${g}`,color:css(col),dash,pts:pts(src[`${v}|${g}|${c}`],cm)})).filter(x=>x.pts.length);
+const altM=p=>dual(mv(p.d,p.raw),0).alt, altO=p=>dual(ov(p.d,p.raw),1).alt;
 function drawMarket(){
-  const c=$("city").value, src=c==="ทั้งหมด"?D.market_series:D.market_city;
-  const s=MK.map(([v,g,col,dash])=>({label:`${tx(v)} เกรด ${g}`,short:`${v==="越南金枕"?"VN":"TH"}-${g}`,color:css(col),dash,pts:pts(src[`${v}|${g}|${c}`],cm)})).filter(x=>x.pts.length);
-  legend($("lg1"),s); lineChart($("c1"),s,{fmt:v=>fc(CUR,v),alt:p=>dual(mv(p.d,p.raw),0).alt});
+  const c=$("city").value, src=c==="ทั้งหมด"?D.market_series:D.market_city, s=mkSeries(src,c);
+  legend($("lg1"),s,drawMarket); lineChart($("c1"),s,{fmt:fmM,alt:altM});
+}
+function drawPorts(){
+  const S=[{key:"vn",label:"จากเวียดนาม",color:css("--s1"),bar:1},{key:"th",label:"จากไทย",color:css("--s2"),bar:1}];
+  const rows=Object.entries(D.ports||{}).map(([d,p])=>{const vn=(p.vn_lo+p.vn_hi)/2;
+    return {d,vals:{vn,th:p.th||0},tip:`<div class="r">${sw(S[0])}เวียดนาม: <b>${f0(vn)}</b> ตู้ <span class="mute">${p.vn_lo===p.vn_hi?"":`(แหล่ง A/B: ${f0(p.vn_lo)}–${f0(p.vn_hi)})`}</span></div>
+      <div class="r">${sw(S[1])}ไทย: <b>${p.th==null?"—":f0(p.th)}</b> ตู้</div><div class="r mute">รวม ~${f0(vn+(p.th||0))} ตู้ · ที่มา ${p.table_id}</div>`}}).sort((a,b)=>a.d<b.d?-1:1);
+  legend($("lg3"),S,drawPorts); barChart($("c3"),S,rows,{h:190});
+}
+function drawDoa(){
+  const S=[{key:"t",label:"ตัน",color:css("--s2"),bar:1}];
+  const rows=Object.entries(D.doa||{}).map(([d,p])=>({d,vals:{t:p.tons},tip:`<div class="r">${sw(S[0])}<b>${f1(p.tons)}</b> ตัน · ${p.lots==null?"—":f0(p.lots)} ล็อต${p.value_mthb!=null?` · มูลค่า ${f1(p.value_mthb)} ล้านบาท`:""}</div><div class="r mute">ที่มา ${p.table_id}</div>`})).sort((a,b)=>a.d<b.d?-1:1);
+  barChart($("c4"),S,rows,{h:170});
 }
 const PV=[["得乐","--s1"],["湄公河","--s2"],["林同","--s3"]];
+function drawSpread(){
+  const g=$("sgrade").value, m=D.market_series[`越南金枕|${g}|ทั้งหมด`]||{};
+  const s=PV.map(([p,col])=>{const o=D.origin_series[`${p}|${g}`]||{};
+    const P=Object.keys(m).filter(d=>o[d]&&fx(d)&&fx(d).VND).sort().map(d=>{
+      const mk=m[d].med, farm=o[d].med*1000/fx(d).VND, sp=mk-farm;   // หยวน/กก.
+      return {d,v:cm(d,sp),mk,farm,sp}});
+    return {label:`จีน − ${tx(p)}`,short:tx(p),color:css(col),dash:0,pts:P}}).filter(x=>x.pts.length);
+  legend($("lg5"),s,drawSpread);
+  lineChart($("c5"),s,{h:240,zero:1,noband:1,fmt:fmM,alt:p=>`ตลาดจีน ${fc(CUR,cm(p.d,p.mk))} − สวน ${fc(CUR,cm(p.d,p.farm))} · ตลาดแพงกว่า ${(p.mk/p.farm).toFixed(2)} เท่า`});
+}
 function drawOrigin(){
   const g=$("grade").value;
   const s=PV.map(([p,col])=>({label:tx(p),short:tx(p),color:css(col),dash:0,pts:pts(D.origin_series[`${p}|${g}`],co)})).filter(x=>x.pts.length);
-  legend($("lg2"),s); lineChart($("c2"),s,{h:260,fmt:v=>fc(CUR==="CNY"?"VND":CUR,v),alt:p=>dual(ov(p.d,p.raw),1).alt});
+  legend($("lg2"),s,drawOrigin); lineChart($("c2"),s,{h:260,fmt:fmO,alt:altO});
+}
+function drawMulti(){
+  const el=$("c6"); el.innerHTML="";
+  const cities=[...new Set(Object.keys(D.market_city).map(k=>k.split("|")[2]))]
+    .map(c=>[c,D.market_rows.filter(r=>r.city===c&&r.use_in_stats).length]).filter(x=>x[1]>=10).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const S=c=>[["越南金枕","--s1","VN-A"],["泰国金枕","--s2","TH-A"]].map(([v,col,sh])=>({label:`${tx(v)} เกรด A`,short:sh,color:css(col),dash:0,pts:pts(D.market_city[`${v}|A|${c}`],cm)}));
+  legend($("lg6"),S(cities[0]),drawMulti);
+  const all=cities.flatMap(c=>S(c).filter(s=>!HIDE.has(s.label)).flatMap(s=>s.pts.filter(p=>inX(p.d)).map(p=>p.v)));
+  if(!all.length){el.innerHTML='<div class="mute sm">ไม่มีข้อมูลในช่วงเวลานี้</div>';return}
+  let y0=Math.min(...all),y1=Math.max(...all); const st=nice((y1-y0)/3||1); y0=Math.max(0,Math.floor(y0/st)*st); y1=Math.ceil(y1/st)*st;
+  for(const c of cities){
+    const p=document.createElement("div"); p.className="panel";
+    const n=D.market_rows.filter(r=>r.city===c&&r.use_in_stats).length;
+    p.innerHTML=`<h3>${esc(tx(c))} <span class="mute">${esc(c)} · ${n} รายการ</span></h3><div class="chart"></div>`;
+    el.appendChild(p); lineChart(p.querySelector(".chart"),S(c),{h:150,compact:1,noband:1,y:[y0,y1],fmt:fmM,alt:altM});
+  }
 }
 
 // ---------- tiles ----------
 function lastTwo(o,cv){const p=pts(o,cv);return [p[p.length-1],p[p.length-2]]}
-function tile(title,o,unit,cv,origin){
+function tile(title,o,cv,origin){
   const [a,b]=lastTwo(o,cv); if(!a)return "";
   const ch=b?(a.v-b.v)/b.v*100:null, z=dual(origin?ov(a.d,a.raw):mv(a.d,a.raw),origin);
   return `<div class="tile"><div class="d">${title}</div><div class="v">${z.main} <span class="sm mute">/กก.</span></div><span class="alt">${z.alt} <span class="mute">ต่อ กก.</span></span>
   <div class="d">${a.d}${ch!=null?` · <span class="${ch>0?"up":ch<0?"down":""}">${ch>0?"▲":ch<0?"▼":"■"} ${Math.abs(ch).toFixed(1)}%</span> จาก ${b.d}`:""}</div></div>`;
 }
+function tileVol(){
+  const ds=Object.keys(D.ports||{}).sort(); if(!ds.length)return "";
+  const a=D.ports[ds[ds.length-1]], b=D.ports[ds[ds.length-2]], va=(a.vn_lo+a.vn_hi)/2+(a.th||0), vb=b?(b.vn_lo+b.vn_hi)/2+(b.th||0):null, ch=vb?(va-vb)/vb*100:null;
+  return `<div class="tile"><div class="d">ตู้ทุเรียนผ่านด่านบกเข้าจีน</div><div class="v">${f0(va)} <span class="sm mute">ตู้/วัน</span></div><span class="alt">เวียดนาม ${f0((a.vn_lo+a.vn_hi)/2)} · ไทย ${a.th==null?"—":f0(a.th)}</span>
+  <div class="d">${ds[ds.length-1]}${ch!=null?` · ${ch>0?"▲":ch<0?"▼":"■"} ${Math.abs(ch).toFixed(1)}% จาก ${ds[ds.length-2]}`:""}</div></div>`;
+}
 function drawTiles(){
   const c=D.counts, mk=D.market_rows.map(r=>r.report_date).sort(), og=D.origin_rows.map(r=>r.report_date).sort();
   $("tiles").innerHTML=
-    tile("หมอนทองเวียดนาม เกรด A · ตลาดจีน",D.market_series["越南金枕|A|ทั้งหมด"],U1[CUR],cm)+
-    tile("หมอนทองไทย เกรด A · ตลาดจีน",D.market_series["泰国金枕|A|ทั้งหมด"],U1[CUR],cm)+
-    tile("หน้าสวน ดั๊กลัก เกรด A",D.origin_series["得乐|A"],U2[CUR],co,1)+
+    tile("หมอนทองเวียดนาม เกรด A · ตลาดจีน",D.market_series["越南金枕|A|ทั้งหมด"],cm)+
+    tile("หมอนทองไทย เกรด A · ตลาดจีน",D.market_series["泰国金枕|A|ทั้งหมด"],cm)+
+    tile("หน้าสวน ดั๊กลัก เกรด A",D.origin_series["得乐|A"],co,1)+tileVol()+
     `<div class="tile"><div class="d">ข้อมูลที่เก็บแล้ว</div><div class="v">${c.pages} <span class="sm mute">วัน</span></div>
      <div class="d">${D.pages[0]} → ${D.pages[D.pages.length-1]}<br>ราคาตลาดถึง ${mk[mk.length-1]} · หน้าสวนถึง ${og[og.length-1]}<br>${c.market_rows.toLocaleString()} รายการตลาด (ใช้คำนวณ ${c.market_used.toLocaleString()}) · ${c.tables.toLocaleString()} ตาราง</div></div>`;
   $("built").textContent="สร้างข้อมูลล่าสุด "+D.built;
@@ -272,24 +433,28 @@ async function load(){
   const cur=$("city").value;
   $("city").innerHTML=`<option value="ทั้งหมด">ทุกตลาด (รวม)</option>`+cities.map(([c,n])=>`<option value="${esc(c)}">${esc(tx(c))} ${esc(c)} · ${n}</option>`).join("");
   if(cur)$("city").value=cur;
-  drawAll();setupFilters();
+  drawAll();setupFilters();drawTable();
 }
+function drawCharts(){domain();drawMarket();drawPorts();drawDoa();drawSpread();drawOrigin();drawMulti()}
 function drawAll(){
-  $("cur").value=CUR;
+  $("cur").value=CUR; $("band").checked=BAND;
+  document.querySelectorAll("#rng button").forEach(b=>b.classList.toggle("on",b.dataset.r===RANGE));
   document.querySelectorAll(".u1").forEach(e=>e.textContent=U1[CUR]);
   document.querySelectorAll(".u2").forEach(e=>e.textContent=U2[CUR]);
   const ds=Object.keys(D.fx||{}).sort(), a=ds.length&&D.fx[ds[ds.length-1]];
   const note=CUR==="CNY"||!a?"":` · แปลงด้วยอัตรา ECB ของแต่ละวัน (ล่าสุด 1 หยวน = ${CUR==="USD"?a.USD.toFixed(4)+" USD":a.THB.toFixed(3)+" บาท"})`;
   document.querySelectorAll(".fxnote").forEach(e=>e.textContent=note);
   document.querySelectorAll(".fxnote2").forEach(e=>e.textContent=CUR==="CNY"||!a?"":note+` · ด่อง→หยวน จาก currency-api (ล่าสุด 1 หยวน = ${Math.round(a.VND).toLocaleString()} ด่อง)`);
-  drawTiles();drawMarket();drawOrigin();drawTable();
+  drawTiles();drawCharts();drawTable();
 }
-$("cur").onchange=()=>{CUR=$("cur").value;try{localStorage.setItem("durian_cur",CUR)}catch(e){}drawAll()};
-$("city").onchange=drawMarket;$("grade").onchange=drawOrigin;
+$("cur").onchange=()=>{CUR=$("cur").value;store("durian_cur",CUR);drawAll()};
+document.querySelectorAll("#rng button").forEach(b=>b.onclick=()=>{RANGE=b.dataset.r;store("durian_range",RANGE);drawAll()});
+$("band").onchange=()=>{BAND=$("band").checked;store("durian_band",BAND?"1":"0");drawCharts()};
+$("city").onchange=drawMarket;$("grade").onchange=drawOrigin;$("sgrade").onchange=drawSpread;
 for(const id of["fv","fc","fu"])$(id).onchange=drawTable;
 $("fq").oninput=drawTable;
 document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".tabs button[data-t]").forEach(x=>x.classList.toggle("on",x===b));$("fv").value="";$("fc").value="";setupFilters();drawTable()});
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&!D.error){drawMarket();drawOrigin()}},150)});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(D&&!D.error)drawCharts()},150)});
 $("upd").onclick=async()=>{
   $("upd").disabled=true;$("upd").textContent="กำลังอัปเดต…";
   await fetch("api/update",{method:"POST"});

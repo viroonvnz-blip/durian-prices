@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 PORT = next((int(a.split("=")[1]) for a in sys.argv if a.startswith("--port=")), 8795)
 AUTO_H = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--auto=")), 0.0)
-CSV = {"market_prices.csv", "origin_vn.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"}
+CSV = {"market_prices.csv", "origin_vn.csv", "border_containers.csv", "thai_doa_export.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"}
 _job = {"running": False, "last": "", "log": "", "t": 0}
 _lock = threading.Lock()
 

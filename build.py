@@ -7,7 +7,7 @@ usage: python build.py
   data/dashboard.json        สรุปให้ dashboard
 วันที่ใช้ทำสถิติ = report_date (วันที่ของรายงาน) ไม่ใช่วันที่หน้าเว็บ เพราะหลายหน้าแสดงรายงานซ้ำของวันก่อน
 """
-import os, re, sys, csv, json, sqlite3, statistics
+import os, re, sys, csv, json, sqlite3, statistics, datetime
 from collections import defaultdict
 from parse import parse
 import fx
@@ -247,6 +247,65 @@ def origin_vn_rows(p, page_date):
     return out
 
 
+CNT = re.compile(r"^约?\s*(\d+(?:\.\d+)?)(?:\s*[—–\-~]\s*(\d+(?:\.\d+)?))?\s*(?:柜|吨)?$")
+
+
+def cnt(s):
+    """'159—192' -> (159, 192) · '120.40' -> (120.4, 120.4) · '—' / ข้อความ -> None"""
+    m = CNT.match((s or "").replace(",", "").strip())
+    if not m:
+        return None
+    a = float(m.group(1)); b = float(m.group(2) or a)
+    return (min(a, b), max(a, b))
+
+
+def row_date(s, page_date):
+    """'11-23' / '11月23日' -> ISO (ปีเดาจากวันที่หน้า: เดือนที่มากกว่าเดือนหน้า+1 = ปีก่อน)"""
+    m = re.match(r"^\s*(\d{1,2})\s*[-月/]\s*(\d{1,2})\s*日?\s*$", s or "")
+    if not m:
+        return None
+    y, pm = int(page_date[:4]), int(page_date[5:7])
+    mo, dd = int(m.group(1)), int(m.group(2))
+    try:
+        return datetime.date(y - 1 if mo > pm + 1 else y, mo, dd).isoformat()
+    except ValueError:
+        return None
+
+
+def border_rows(p, page_date, ports, doa):
+    """ตารางย้อนหลังรายวันในส่วนด่าน -> ports[date] (ตู้ผ่านด่านบกจีน) / doa[date] (ไทยส่งออกไปจีน)
+    หน้าใหม่กว่าเขียนทับวันเดียวกัน (ตัวเลขที่แก้ล่าสุด)"""
+    for t in p["tables"]:
+        h = t["head"]
+        if "口岸" not in t["section"] or not h or "日期" not in h[0]:
+            continue
+        col = {c: i for i, c in enumerate(h)}
+        for r in t["rows"]:
+            if len(r) != len(h):
+                continue
+            d = row_date(r[0], page_date)
+            if not d:
+                continue
+            src = {"page_date": page_date, "table_id": f"{page_date}#{t['tno']:02d}"}
+            if "越南A" in col:                                   # 日期|越南A|越南B|泰国A|泰越A合计|...
+                a, b, th = cnt(r[col["越南A"]]), cnt(r[col["越南B"]]), cnt(r[col.get("泰国A", -1)] if "泰国A" in col else "")
+                vs = [x[0] for x in (a, b) if x]
+                if vs:
+                    ports[d] = {**src, "vn_lo": min(vs), "vn_hi": max(vs), "th": th[0] if th else None}
+            elif len(h) >= 3 and "越南榴莲放行" in h[1] and "泰国榴莲放行" in h[2]:   # 日期|越南榴莲放行(数据)|泰国榴莲放行(数据)|...
+                vn, th = cnt(r[1]), cnt(r[2])
+                if vn:
+                    ports[d] = {**src, "vn_lo": vn[0], "vn_hi": vn[1], "th": th[0] if th else None}
+            elif "对华出口量（吨）" in col:                        # 日期|对华出口量（吨）|批次
+                w, n = cnt(r[col["对华出口量（吨）"]]), cnt(r[col.get("批次", 0)])
+                if w:
+                    doa[d] = {**src, "tons": w[0], "lots": n[0] if n else None, "value_mthb": (doa.get(d) or {}).get("value_mthb")}
+            elif "重量（吨）" in col and "批次" in col and "货值（百万泰铢）" in col:   # 日期|批次|重量（吨）|货值（百万泰铢）
+                w, n, v = cnt(r[col["重量（吨）"]]), cnt(r[col["批次"]]), cnt(r[col["货值（百万泰铢）"]])
+                if w:
+                    doa[d] = {**src, "tons": w[0], "lots": n[0] if n else None, "value_mthb": v[0] if v else None}
+
+
 def dedup(rows, keys):
     seen, out = set(), []
     for r in rows:
@@ -301,6 +360,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = sorted(f for f in os.listdir(RAW) if f.endswith(".html"))
     long, tabs, mkt, ovn, ncell = [], [], [], [], 0
+    ports, doa = {}, {}
     for f in files:
         d = f[:10]
         p = parse(open(os.path.join(RAW, f), encoding="utf-8").read())
@@ -318,6 +378,7 @@ def main():
                     long.append({"table_id": tid, "page_date": d, "row_no": ri, "col_no": ci,
                                  "col_name": t["head"][ci - 1] if ci <= len(t["head"]) else f"c{ci}", "value": v})
         mkt += market_rows(p, d)
+        border_rows(p, d, ports, doa)
         ovn += origin_vn_rows(p, d)
     n_mkt_all = len(mkt)
     mkt = dedup(mkt, ["report_date", "variety", "market_raw", "spec_raw", "price_raw", "spec", "kind", "value_raw"])
@@ -330,11 +391,16 @@ def main():
     write_csv(os.path.join(OUT, "all_cells.csv"), long)
     write_csv(os.path.join(OUT, "market_prices.csv"), mkt)
     write_csv(os.path.join(OUT, "origin_vn.csv"), ovn)
+    port_rows = [{"date": d, **v} for d, v in sorted(ports.items())]
+    doa_rows = [{"date": d, **v} for d, v in sorted(doa.items())]
+    write_csv(os.path.join(OUT, "border_containers.csv"), port_rows)
+    write_csv(os.path.join(OUT, "thai_doa_export.csv"), doa_rows)
     db = os.path.join(OUT, "durian.sqlite")
     if os.path.exists(db + ".tmp"):
         os.remove(db + ".tmp")
     con = sqlite3.connect(db + ".tmp")
-    for name, rows in (("all_tables", tabs), ("all_cells", long), ("market_prices", mkt), ("origin_vn", ovn)):
+    for name, rows in (("all_tables", tabs), ("all_cells", long), ("market_prices", mkt), ("origin_vn", ovn),
+                       ("border_containers", port_rows), ("thai_doa_export", doa_rows)):
         cols = list(rows[0].keys())
         con.execute(f"CREATE TABLE {name} ({', '.join(cols)})")
         con.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(cols))})",
@@ -353,6 +419,8 @@ def main():
         "market_city": {"|".join(k): v for k, v in series(mkt, lambda r: (r["variety"], r["grade"] or "?", r["city"])).items()},
         "origin_series": {"|".join(k): v for k, v in series([r for r in ovn if r["variety"] == "越南金枕"], lambda r: (r["region"], r["grade"]), "mid").items()},
         "fx": {d: rates[d] for d in sorted({r["report_date"] for r in mkt + ovn}) if d in rates},
+        "ports": ports,
+        "doa": doa,
         "market_rows": mkt,
         "origin_rows": ovn,
     }
@@ -364,6 +432,9 @@ def main():
     print(f"ราคาตลาด: {len(mkt):,} รายการ (ก่อนตัดซ้ำ {n_mkt_all:,}) · ใช้ทำสถิติได้ {len(used):,} "
           f"({len(used) / max(len(mkt), 1):.0%})")
     print(f"ราคาสวนเวียดนาม: {len(ovn):,} รายการ · ใช้ได้ {dash['counts']['origin_used']:,}")
+    if ports:
+        print(f"ตู้ผ่านด่านบก: {len(ports)} วัน {min(ports)} → {max(ports)} · ไทยส่งออก DOA: {len(doa)} วัน "
+              f"{min(doa) if doa else '-'} → {max(doa) if doa else '-'}")
     miss = sorted({r["report_date"] for r in mkt + ovn} - set(rates))
     print(f"อัตราแลกเปลี่ยน: ครบ {len(dash['fx'])} วัน" + (f" · ขาด {len(miss)} วัน {miss[:5]}" if miss else ""))
     print(f"วันที่รายงาน (ตลาด): {len({r['report_date'] for r in mkt})} วัน "

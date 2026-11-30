@@ -8,7 +8,7 @@ import os, sys, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA, SITE = os.path.join(HERE, "data"), os.path.join(HERE, "site")
-FILES = ["market_prices.csv", "origin_vn.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"]
+FILES = ["market_prices.csv", "origin_vn.csv", "border_containers.csv", "thai_doa_export.csv", "all_tables.csv", "all_cells.csv", "durian.sqlite"]
 
 
 def main():
