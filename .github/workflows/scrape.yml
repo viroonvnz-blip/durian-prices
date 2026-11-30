@@ -30,6 +30,7 @@ jobs:
       - name: fetch + fx + build
         env:
           PYTHONIOENCODING: utf-8
+          TZ: Asia/Bangkok
         run: python -u update.py
       - name: commit new raw pages
         run: |

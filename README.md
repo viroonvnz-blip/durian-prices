@@ -1,5 +1,9 @@
 # ราคาทุเรียน (xiaoju365 durian-daily)
 
+- หน้าเว็บสาธารณะ: https://viroonvnz-blip.github.io/durian-prices/
+- repo: https://github.com/viroonvnz-blip/durian-prices · GitHub Actions `scrape-and-publish` ดึงข้อมูลทุก 6 ชม. (07:05 13:05 19:05 01:05 เวลาไทย) commit `raw/` กลับเข้า repo แล้ว deploy Pages · สั่งรันทันที: `gh workflow run scrape-and-publish`
+- เครื่องนี้มี Task Scheduler `DurianScraper` ดึงสำรองอีกชุด (ข้อมูลอยู่ในเครื่อง) · ก่อนแก้โค้ดแล้ว push ให้ `git stash; git pull --rebase; git stash pop` ก่อน เพราะ Actions commit `raw/` เข้า repo ทุกครั้งที่มีวันใหม่
+
 ตั้งค่าก่อนรันทุกครั้ง: `$env:PYTHONIOENCODING='utf-8'`
 
 | คำสั่ง | ทำอะไร |
