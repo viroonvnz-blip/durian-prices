@@ -456,11 +456,13 @@ function hdomain(){
     ...Object.values(HS.vn).flatMap(v=>v.pts.map(p=>p[0])),...HS.exp.m.map(r=>r[0])].sort();
   HX1=t(ds[ds.length-1]); HX0=HRANGE==="all"?t(ds[0]):Math.max(t(ds[0]),HX1-(+HRANGE)*365.25*DAY);
 }
+// "ทั้งหมด" = เริ่มที่ข้อมูลของกราฟนั้นเอง (ไม่ใช่ปี 2002 ของข้อมูลส่งออก)
+const hx0=s=>HRANGE==="all"?Math.min(...s.flatMap(x=>x.pts.map(p=>t(p.d))),HX1):HX0;
 function drawH1(){
   const nat="THB",cv=cvN(nat),C={W14021:"--s2",W14020:"--s3"};
   const s=Object.entries(HS.moc).map(([pid,m])=>({label:`${m.name} ขายส่ง`,short:m.name,color:css(C[pid]||"--s4"),dash:0,
     pts:m.pts.map(([d,lo,hi])=>({d,raw:(lo+hi)/2,v:cv(d,(lo+hi)/2),lo:cv(d,lo),hi:cv(d,hi)})).filter(p=>p.v!=null)}));
-  legend($("lgh1"),s); lineChart($("hc1"),s,{x0:HX0,x1:HX1,gap:20,h:280,fmt:fmN(nat),alt:altN(nat),thin:1,near:10});
+  legend($("lgh1"),s); lineChart($("hc1"),s,{x0:hx0(s),x1:HX1,gap:20,h:280,fmt:fmN(nat),alt:altN(nat),thin:1,near:10});
 }
 const XS={th:["ไทย (หมอนทอง)","TH","--s2",0],vn_mt:["เวียดนาม หมอนทอง","VN-MT","--s1",0],vn_ri6:["เวียดนาม Ri6","VN-Ri6","--s3",0],vn:["เวียดนาม (ไม่ระบุพันธุ์)","VN","--s1",1]};
 function drawH2(){
@@ -469,7 +471,7 @@ function drawH2(){
     pts:HS.xfd[k].map(([d,lo,av,hi])=>({d,raw:av*2,v:cv(d,av*2),lo:lo!=null?cv(d,lo*2):null,hi:hi!=null?cv(d,hi*2):null})).filter(p=>p.v!=null)}));
   if(HS.xfd_month.length)s.push({label:"เฉลี่ยรายเดือน ทุกต้นทาง",short:"เฉลี่ย",color:css("--s4"),dash:1,
     pts:HS.xfd_month.map(([d,v])=>({d,raw:v*2,v:cv(d,v*2)})).filter(p=>p.v!=null)});
-  legend($("lgh2"),s); lineChart($("hc2"),s,{x0:HX0,x1:HX1,gap:45,h:280,fmt:fmN(nat),alt:altN(nat),near:20});
+  legend($("lgh2"),s); lineChart($("hc2"),s,{x0:hx0(s),x1:HX1,gap:45,h:280,fmt:fmN(nat),alt:altN(nat),near:20});
 }
 function drawH3(){
   const nat="VNDk",cv=cvN(nat),pv=$("hprov").value;
@@ -477,7 +479,7 @@ function drawH3(){
   for(const [v,g,col,dash] of st){const e=Object.values(HS.vn).find(x=>x.province===pv&&x.variety===v&&x.grade===g);if(!e)continue;
     s.push({label:`${v==="Ri6"?"Ri6":"หมอนทอง"} ${g==="đẹp"?"เกรดสวย (đẹp)":"คละ (xô)"}`,short:`${v==="Ri6"?"Ri6":"MT"} ${g}`,color:css(col),dash,
       pts:e.pts.map(([d,val])=>({d,raw:val/1000,v:cv(d,val/1000)})).filter(p=>p.v!=null)})}
-  legend($("lgh3"),s); lineChart($("hc3"),s,{x0:HX0,x1:HX1,gap:45,h:260,fmt:fmN(nat),alt:altN(nat),near:5});
+  legend($("lgh3"),s); lineChart($("hc3"),s,{x0:hx0(s),x1:HX1,gap:45,h:260,fmt:fmN(nat),alt:altN(nat),near:5});
 }
 function drawH4(){
   const top=HS.exp.top, cols=["--s1","--s4","--s3"];
