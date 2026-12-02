@@ -118,9 +118,26 @@ def moc_quarter(pid, a, b, backfill):
 LOCK = os.path.join(H, "moc.lock")
 
 
+def backfill_done():
+    """ไตรมาสเก่า (จบเกิน 60 วันแล้ว) ของทุกสินค้ามีไฟล์ complete ครบ"""
+    for pid in MOC:
+        for y in range(MOC_START, TODAY.year + 1):
+            for q in (1, 2, 3, 4):
+                b = (datetime.date(y, 3 * q, 28) + 4 * DAY).replace(day=1) - DAY
+                if b >= TODAY - 60 * DAY:
+                    continue
+                fn = os.path.join(H, "moc", f"{pid}_{y}Q{q}.json")
+                if not (os.path.exists(fn) and json.load(open(fn, encoding="utf-8")).get("complete")):
+                    return False
+    return True
+
+
 def moc(budget_min):
     """ยิง MOC ได้ทีละ process เดียว (ซ้อนกัน = 500 ทั้งคู่) — ล็อกที่ไม่ขยับเกิน 20 นาที ถือว่าค้าง"""
     os.makedirs(H, exist_ok=True)
+    if os.environ.get("MOC_REQUIRE_BACKFILL") and not backfill_done():   # GitHub Actions: ไม่เริ่มดึง 2012→ เอง
+        print("  MOC: ข้อมูลย้อนหลังยังไม่ครบใน repo ข้าม (ให้เครื่อง local ดึงย้อนหลังก่อน)", flush=True)
+        return
     if os.path.exists(LOCK) and time.time() - os.path.getmtime(LOCK) < 20 * 60:
         print("  MOC: มีอีก process กำลังดึงอยู่ ข้ามรอบนี้", flush=True)
         return

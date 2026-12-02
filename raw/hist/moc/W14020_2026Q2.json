@@ -1,0 +1,201 @@
+{
+"complete": true,
+"note": "Bad Request (no data)",
+"price_list": [
+{
+"date": "2026-05-05T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-06T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-07T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-08T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-11T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-12T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-14T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-15T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-18T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-19T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-20T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-21T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-22T00:00:00",
+"price_max": 100.0,
+"price_min": 90.0
+},
+{
+"date": "2026-05-25T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-05-26T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-05-27T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-05-28T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-05-29T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-02T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-04T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-05T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-08T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-09T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-10T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-11T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-12T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-15T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-16T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-17T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-18T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-19T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-22T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-23T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-24T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-25T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-26T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-29T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2026-06-30T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+}
+],
+"product_id": "W14020",
+"window": [
+"2026-04-01",
+"2026-06-30"
+]
+}

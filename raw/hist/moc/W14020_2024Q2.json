@@ -1,0 +1,263 @@
+{
+"category_name": "ขายส่ง",
+"complete": true,
+"group_name": "ผลไม้",
+"price_list": [
+{
+"date": "2024-04-17T00:00:00",
+"price_max": 150.0,
+"price_min": 100.0
+},
+{
+"date": "2024-04-18T00:00:00",
+"price_max": 150.0,
+"price_min": 100.0
+},
+{
+"date": "2024-04-19T00:00:00",
+"price_max": 150.0,
+"price_min": 100.0
+},
+{
+"date": "2024-04-22T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-04-23T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-04-24T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-04-25T00:00:00",
+"price_max": 100.0,
+"price_min": 80.0
+},
+{
+"date": "2024-04-26T00:00:00",
+"price_max": 100.0,
+"price_min": 80.0
+},
+{
+"date": "2024-04-29T00:00:00",
+"price_max": 90.0,
+"price_min": 70.0
+},
+{
+"date": "2024-04-30T00:00:00",
+"price_max": 90.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-01T00:00:00",
+"price_max": 90.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-02T00:00:00",
+"price_max": 90.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-03T00:00:00",
+"price_max": 90.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-07T00:00:00",
+"price_max": 80.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-08T00:00:00",
+"price_max": 80.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-09T00:00:00",
+"price_max": 80.0,
+"price_min": 70.0
+},
+{
+"date": "2024-05-13T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2024-05-14T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2024-05-15T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2024-05-16T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2024-05-17T00:00:00",
+"price_max": 90.0,
+"price_min": 80.0
+},
+{
+"date": "2024-05-20T00:00:00",
+"price_max": 110.0,
+"price_min": 90.0
+},
+{
+"date": "2024-05-21T00:00:00",
+"price_max": 110.0,
+"price_min": 90.0
+},
+{
+"date": "2024-05-23T00:00:00",
+"price_max": 110.0,
+"price_min": 90.0
+},
+{
+"date": "2024-05-24T00:00:00",
+"price_max": 110.0,
+"price_min": 90.0
+},
+{
+"date": "2024-05-27T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-05-28T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-05-29T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-05-30T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-05-31T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-04T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-05T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-06T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-07T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-10T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-11T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-12T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-13T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-14T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-17T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-18T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-19T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-20T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-21T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-24T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-25T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-26T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-27T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+},
+{
+"date": "2024-06-28T00:00:00",
+"price_max": 130.0,
+"price_min": 100.0
+}
+],
+"price_max_avg": 117.14285714285714,
+"price_min_avg": 91.42857142857143,
+"product_desc_en": "",
+"product_desc_th": "",
+"product_id": "W14020",
+"product_name": "ทุเรียนชะนี",
+"unit": "บาท/ กก.",
+"window": [
+"2024-04-01",
+"2024-06-30"
+]
+}

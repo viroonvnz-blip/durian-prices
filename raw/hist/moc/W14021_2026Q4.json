@@ -1,0 +1,33 @@
+{
+"category_name": "ขายส่ง",
+"complete": false,
+"group_name": "ผลไม้",
+"price_list": [
+{
+"date": "2026-10-01T00:00:00",
+"price_max": 120.0,
+"price_min": 100.0
+},
+{
+"date": "2026-10-02T00:00:00",
+"price_max": 120.0,
+"price_min": 100.0
+},
+{
+"date": "2026-10-05T00:00:00",
+"price_max": 0.0,
+"price_min": 0.0
+}
+],
+"price_max_avg": 80.0,
+"price_min_avg": 66.66666666666667,
+"product_desc_en": "",
+"product_desc_th": "",
+"product_id": "W14021",
+"product_name": "ทุเรียนหมอนทอง",
+"unit": "บาท/กก.",
+"window": [
+"2026-10-01",
+"2026-12-02"
+]
+}
