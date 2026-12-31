@@ -3320,5 +3320,27 @@
 "pubDate": "2026-12-20 00:00:00",
 "specInfo": "金枕",
 "unitInfo": "斤"
+},
+{
+"avgPrice": "14.0",
+"highPrice": "15.0",
+"id": 2071903,
+"lowPrice": "13.0",
+"place": "越南",
+"prodName": "榴莲",
+"pubDate": "2026-12-31 00:00:00",
+"specInfo": "干尧",
+"unitInfo": "斤"
+},
+{
+"avgPrice": "25.5",
+"highPrice": "28.0",
+"id": 2071904,
+"lowPrice": "23.0",
+"place": "越南",
+"prodName": "榴莲",
+"pubDate": "2026-12-31 00:00:00",
+"specInfo": "金枕",
+"unitInfo": "斤"
 }
 ]
